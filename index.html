@@ -1,341 +1,1411 @@
-<!doctype html>
-<html lang="ro"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FitPlan</title>
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cronometru Runde — Box</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="favicon-64.png">
+<meta name="theme-color" content="#15130E">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#6d4aff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FitPlan">
-
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Runde Box">
 <style>
-:root{--bg:#f3f1fa;--card:#fff;--tx:#1d1b2e;--mut:#7a7890;--ac:#6d4aff;--ac2:#ece8ff;--or:#ff7a2f;--g1:#6d4aff;--g2:#ff7a2f;--bd:#e6e2f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12111c;--card:#1d1c2b;--tx:#efeefa;--mut:#9a98b5;--ac:#9b82ff;--ac2:#2a2545;--bd:#2b2a3f}}
-:root[data-theme="dark"]{--bg:#12111c;--card:#1d1c2b;--tx:#efeefa;--mut:#9a98b5;--ac:#9b82ff;--ac2:#2a2545;--bd:#2b2a3f}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:100px}
-.hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:18px 16px 54px;border-radius:0 0 28px 28px}
-.hero h1{margin:0;font-size:22px}.hero p{margin:2px 0 0;opacity:.9;font-size:13px}
-.top{display:flex;justify-content:space-between;align-items:center}
-main{padding:0 14px;max-width:640px;margin:-40px auto 0}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 4px 14px rgba(80,60,160,.08)}
-h2{font-size:16px;margin:0 0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
-.mut{color:var(--mut);font-size:13px}
-button,select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px}
-button{cursor:pointer}button.p{background:var(--ac);color:#fff;border:0;font-weight:600}
-#th{background:rgba(255,255,255,.2);color:#fff;border:0}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chip{white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:13px}
-.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.g4>div{background:var(--ac2);border-radius:12px;padding:7px 2px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tag{font-size:11px;background:var(--ac2);color:var(--ac);border-radius:7px;padding:2px 8px;font-weight:700}
-details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:600}ul{margin:6px 0 0;padding-left:18px}
-.x{border:0;background:none;color:var(--mut)}label{display:block;font-size:13px;color:var(--mut)}label input,label select{width:100%;margin-top:3px}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:616px;margin:auto;display:flex;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:6px;box-shadow:0 8px 24px rgba(60,40,140,.22)}
-nav button{flex:1;border:0;background:none;font-size:11px;color:var(--mut);padding:4px 0}nav button.on{color:var(--ac);font-weight:700}nav b{display:block;font-size:19px}
-nav .fab{flex:0 0 58px;height:58px;margin:-26px 4px 0;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-</style></head><body>
-<div class="hero"><div class="top"><h1>FitPlan</h1><button id="th" aria-label="Temă">◐</button></div><p id="hs"></p></div>
-<main id="v"></main>
-<input id="ph" type="file" accept="image/*" capture="environment" hidden>
-<nav id="nav"></nav>
-<script>
-var $=function(s){return document.querySelector(s)};
-var PHOTO=false;
-function fabClick(){if(PHOTO)$("#ph").click();else{S.tab="azi";bcOpen()}}
-var S={p:{sex:"m",age:30,h:175,w:75,act:1.55,goal:0,ok:0},log:{},wt:[],wa:{},sl:{},ck:{},ack:0,ob:0,fav:[],cf:[],sg:0,wl:[],wk:null,rt:90,tm:0,wpi:0,wdi:0,pe:"",pm2:"",fm:"",fq:"",fgv:"",pp:null,plan:null,pb:0,pm:"",th:"mov",md:"auto",ed:-1,meal:null,bi:{},bt:"imc",bfr:null,rm:"rec",cam:0,prod:null,key:"",tab:"azi",cat:"toate",q:"",at:"log",scan:null,busy:0,msg:""};
-try{var sv=localStorage.getItem("fitplan2");if(sv){var o=JSON.parse(sv);S.p=o.p||S.p;S.log=o.log||{};S.wt=o.wt||[];S.wa=o.wa||{};S.sl=o.sl||{};S.ck=o.ck||{};S.ack=o.ack||0;S.fav=o.fav||[];S.cf=o.cf||[];S.sg=o.sg||0;S.th=o.th||"mov";S.md=o.md||"auto";S.wl=o.wl||[];S.wk=o.wk||null;S.rt=o.rt||90}}catch(e){}
-try{S.key=localStorage.getItem("fitplan_key")||""}catch(e){}
-function save(){try{localStorage.setItem("fitplan2",JSON.stringify({p:S.p,log:S.log,wt:S.wt,wa:S.wa,sl:S.sl,ck:S.ck,ack:S.ack,fav:S.fav,cf:S.cf,sg:S.sg,th:S.th,md:S.md,wl:S.wl,wk:S.wk,rt:S.rt}))}catch(e){}}
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var day=(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)})(),vd=day;
-// nume,kcal,P,C,G la 100 g
-var F=("Piept de pui,165,31,0,4;Ou întreg,143,13,1,10;Orez fiert,130,3,28,0.3;Paste fierte,158,6,31,1;Ovăz,380,13,60,7;Pâine integrală,250,10,43,3;Pâine albă,265,9,49,3;Cartofi fierți,87,2,20,0.1;Cartofi prăjiți,312,3.4,41,15;Mămăligă,70,1.5,15,0.3;Telemea,260,17,1,21;Brânză de vaci,98,11,3,4;Iaurt grecesc,97,9,4,5;Lapte 1.5%,45,3.4,4.8,1.5;Banană,89,1.1,23,0.3;Măr,52,0.3,14,0.2;Portocală,47,0.9,12,0.1;Struguri,69,0.7,18,0.2;Ton la conservă,116,26,0,1;Fasole fiartă,127,9,23,0.5;Linte fiartă,116,9,20,0.4;Năut fiert,164,9,27,2.6;Vită slabă,190,26,0,9;Carne de porc,242,27,0,14;Curcan piept,135,30,0,1;Somon,208,20,0,13;Pește alb,96,21,0,1;Unt de arahide,588,25,20,50;Ulei,884,0,0,100;Unt,717,1,0,81;Roșii,18,0.9,3.9,0.2;Castraveți,15,0.7,3.6,0.1;Broccoli,34,2.8,7,0.4;Morcov,41,0.9,10,0.2;Spanac,23,2.9,3.6,0.4;Nuci,654,15,14,65;Migdale,579,21,22,50;Ciocolată neagră,546,5,61,31;Pizza,266,11,33,10;Hamburger,254,13,30,9;Chipsuri,536,7,53,34;Orez cu lapte,120,3,20,3").split(";").map(function(s){var a=s.split(",");return[a[0],+a[1],+a[2],+a[3],+a[4]]});
-// nume|descriere|kcal|P|C|G|lei|categorie
-var R=("Omletă cu legume|2 ouă, ardei, roșii, 30 g telemea|320|22|6|23|6|Mic dejun;Ovăz cu banană|60 g ovăz, lapte, banană, scorțișoară|380|12|62|9|4|Mic dejun;Clătite proteice|2 ouă, 40 g ovăz, banană, tigaie antiaderentă|360|28|40|9|7|Mic dejun;Iaurt cu fructe și nuci|200 g iaurt grecesc, fructe, 15 g nuci|340|24|28|14|9|Mic dejun;Ouă ochiuri pe pâine|2 ouă, 2 felii pâine integrală, roșie|350|20|30|16|4|Mic dejun;Mămăligă cu brânză și ou|200 g mămăligă, telemea, un ou|450|22|50|16|7|Mic dejun;Budincă de chia|3 linguri chia, 200 ml lapte, fructe|310|12|28|16|8|Mic dejun;Sandviș cu pui|2 felii pâine, 100 g pui, salată|400|34|38|9|8|Mic dejun;Smoothie proteic|banană, iaurt, lapte, unt de arahide|420|26|45|14|8|Mic dejun;Pui cu orez|180 g piept de pui, 80 g orez, salată|520|45|55|10|12|Prânz;Paste cu ton|100 g paste, o conservă de ton, roșii|560|38|70|14|10|Prânz;Fasole bătută|250 g fasole fiartă, ceapă călită|420|20|62|9|4|Prânz;Tocăniță de linte|linte, morcov, ceapă, pastă de roșii|400|24|60|6|4|Prânz;Somon cu cartofi|150 g somon, 250 g cartofi, broccoli|640|40|45|30|22|Prânz;Chili cu carne tocată|150 g vită, fasole, roșii, ceapă|520|42|40|20|14|Prânz;Ciorbă de legume cu pui|120 g pui, legume, zeamă|300|28|25|8|8|Prânz;Orez cu legume și ou|80 g orez, legume, 2 ouă|480|22|65|14|6|Prânz;Tortilla cu pui|tortilla, pui, ardei, sos de iaurt|480|36|45|14|11|Prânz;Salată cu ton și porumb|ton, porumb, castraveți, ulei|380|32|22|18|9|Prânz;Cartofi cu curcan|250 g cartofi, 150 g curcan, sos de iaurt|470|40|50|9|12|Prânz;Zacuscă cu pâine și ou|zacuscă, pâine, ou fiert|380|14|48|14|5|Cină;Pește la cuptor|200 g pește alb, legume la cuptor|360|38|18|14|15|Cină;Ardei umpluți|2 ardei, 100 g carne, orez|430|26|40|18|10|Cină;Omletă cu spanac|3 ouă, spanac, brânză|380|27|5|28|7|Cină;Cremă de năut și dovlecei|dovlecei, năut, usturoi, ulei|330|15|42|10|5|Cină;Frigărui de pui|200 g pui, ardei, ceapă, salată|420|44|14|20|13|Cină;Cartofi gratinați|300 g cartofi, brânză, lapte|450|20|55|16|6|Cină;Brânză de vaci cu roșii|200 g brânză de vaci, roșii|200|24|8|8|7|Gustare;Banană cu unt de arahide|o banană, 20 g unt de arahide|250|7|32|11|3|Gustare;Ou fiert și morcov|2 ouă fierte, un morcov|180|13|6|11|2|Gustare;Ovăz peste noapte|50 g ovăz, iaurt, măr, peste noapte|330|16|50|8|4|Gustare;Ovăz cu iaurt și afine|50 g fulgi de ovăz, 120 g iaurt grecesc, 80 g afine, 10 g miere, 10 g nuci|448|19|56|16|8|Mic dejun|Amestecă ovăzul cu iaurtul, adaugă afinele, nucile și mierea.|1;Omletă cu ciuperci și spanac|3 ouă, 100 g ciuperci, 50 g spanac, 5 g ulei de măsline, 20 g telemea|366|29|6|25|7|Mic dejun|Căli ciupercile în ulei, adaugă spanacul, apoi ouăle bătute. Presară telemea.|1;Tartine cu avocado și ou|70 g pâine integrală, 70 g avocado, 2 ouă, 50 g roșii|453|23|39|23|9|Mic dejun|Prăjește pâinea, pune avocado strivit, roșii și ouăle fierte tăiate felii.|1;Clătite cu banană și ovăz|50 g fulgi de ovăz, 100 g banană, 1 ou, 100 g lapte 1,5%, 3 g ulei de măsline|429|18|58|14|5|Mic dejun|Mixează banana cu ovăzul, oul și laptele. Coace clătite mici în tigaie cu puțin ulei.|1;Terci de ovăz cu mere și scorțișoară|60 g fulgi de ovăz, 200 g lapte 1,5%, 120 g măr, 10 g nuci|446|16|64|14|5|Mic dejun|Fierbe ovăzul în lapte 5 minute, adaugă mărul tăiat cuburi, scorțișoară și nuci.|1;Iaurt cu chia și căpșuni|150 g iaurt grecesc, 15 g semințe de chia, 100 g căpșuni, 8 g miere|275|17|27|12|9|Mic dejun|Amestecă chia cu iaurtul, lasă 15 minute, adaugă căpșunile și mierea.|1;Sandviș cu ou și brânză de vaci|80 g pâine integrală, 80 g brânză de vaci, 1 ou, 50 g castraveți|365|24|39|11|6|Mic dejun|Fierbe oul, unge pâinea cu brânză de vaci, adaugă oul tăiat și castraveții.|1;Smoothie de banană și cacao|120 g banană, 250 g lapte 1,5%, 8 g cacao pudră, 15 g unt de arahide, 30 g fulgi de ovăz|440|19|65|15|6|Mic dejun|Pune totul în blender și mixează un minut.|1;Shakshuka ușoară|2 ouă, 200 g roșii tăiate la conservă, 80 g ardei gras, 40 g ceapă, 8 g ulei de măsline, 50 g pâine integrală|432|22|39|21|7|Mic dejun|Căli ceapa și ardeiul, adaugă roșiile, fierbe 8 minute, sparge ouăle deasupra și acoperă. Servește cu pâine.|1;Wrap cu ou și legume|60 g tortilla de grâu, 2 ouă, 60 g ardei gras, 30 g salată verde, 40 g iaurt grecesc|402|23|37|17|6|Mic dejun|Fă o omletă cu ardeiul, pune-o pe tortilla cu salată și iaurt și rulează.|1;Brânză de vaci cu pere și nuci|200 g brânză de vaci, 120 g pere, 15 g nuci|362|25|26|18|8|Mic dejun|Pune brânza de vaci în bol, adaugă perele tăiate și nucile.|1;Pâine cu unt de arahide și banană|70 g pâine integrală, 25 g unt de arahide, 100 g banană|411|14|58|15|4|Mic dejun|Prăjește pâinea, unge cu unt de arahide, adaugă banana felii.|1;Pui cu quinoa și legume|160 g piept de pui, 70 g quinoa (uscată), 120 g broccoli, 60 g morcov, 8 g ulei de măsline|586|50|59|17|14|Prânz|Fierbe quinoa. Gătește puiul tăiat cuburi cu legumele și servește peste quinoa.|0;Curcan cu orez brun și ardei|160 g piept de curcan, 70 g orez brun (uscat), 120 g ardei gras, 40 g ceapă, 8 g ulei de măsline|554|45|64|13|12|Prânz|Fierbe orezul. Căli curcanul cu ceapa și ardeiul și servește cu orezul.|0;Paste integrale cu pui și broccoli|90 g paste integrale (uscate), 130 g piept de pui, 120 g broccoli, 5 g usturoi, 10 g ulei de măsline, 10 g parmezan|638|49|70|19|11|Prânz|Fierbe pastele. Gătește puiul cu usturoi, adaugă broccoli, amestecă cu pastele și parmezan.|0;Chili vegetarian|150 g fasole roșie conservă, 60 g porumb conservă, 200 g roșii tăiate la conservă, 50 g ceapă, 80 g ardei gras, 8 g ulei de măsline, 50 g orez alb (uscat)|532|19|92|10|7|Prânz|Călește ceapa și ardeiul, adaugă fasolea, porumbul și roșiile, fierbe 20 de minute. Servește cu orez fiert.|1;Linte cu legume și orez|70 g linte (uscată), 80 g morcov, 50 g ceapă, 100 g roșii tăiate la conservă, 8 g ulei de măsline, 30 g orez alb (uscat)|498|22|82|9|5|Prânz|Fierbe lintea cu legumele și roșiile 25 de minute. Servește cu orez.|1;Năut la cuptor cu dovleac|60 g năut (uscat), 150 g dovleac, 50 g ceapă, 10 g ulei de măsline, 50 g iaurt grecesc|414|18|53|16|6|Prânz|Fierbe năutul înmuiat peste noapte, coace-l 25 de minute la 200°C cu dovleacul și ceapa, servește cu iaurt.|1;Salată cu ton și fasole|120 g ton la conservă, 120 g fasole albă conservă, 100 g roșii, 30 g ceapă, 10 g ulei de măsline, 80 g castraveți|378|40|29|12|10|Prânz|Amestecă tonul, fasolea scursă și legumele tăiate. Dresează cu ulei.|0;Chifteluțe de pui cu salată|150 g piept de pui, 1 ou, 20 g fulgi de ovăz, 30 g ceapă, 5 g ulei de măsline, 40 g salată verde, 60 g roșii|408|45|19|16|10|Prânz|Mixează puiul cu oul, ceapa și ovăzul, formează chifteluțe și prăjește-le. Servește cu salată și roșii.|0;Tocăniță de vită cu cartofi|150 g carne tocată de vită, 200 g cartofi, 60 g ceapă, 100 g roșii tăiate la conservă, 8 g ulei de măsline, 60 g morcov|558|36|49|24|14|Prânz|Căli carnea cu ceapa, adaugă morcovul, cartofii, roșiile și apă. Fierbe 30 de minute.|0;Orez cu creveți și legume|150 g creveți, 70 g orez alb (uscat), 80 g ardei gras, 60 g morcov, 8 g ulei de măsline, 5 g usturoi|503|37|68|10|18|Prânz|Fierbe orezul. Căli creveții cu usturoi, adaugă legumele și amestecă cu orezul.|0;Cușcuș cu pui și legume|70 g cușcuș (uscat), 140 g piept de pui, 100 g dovlecei, 80 g ardei gras, 8 g ulei de măsline|529|43|59|13|12|Prânz|Pregătește cușcușul cu apă fierbinte. Căli puiul cu dovleceii și ardeiul și amestecă.|0;Tortilla cu fasole și mozzarella|70 g tortilla de grâu, 100 g fasole roșie conservă, 40 g mozzarella light, 60 g roșii, 30 g salată verde|400|22|56|9|8|Prânz|Umple tortilla cu fasole, roșii, salată și mozzarella, rulează și încălzește în tigaie.|1;Pui cu cartofi dulci și broccoli|160 g piept de pui, 200 g cartofi dulci, 100 g broccoli, 8 g ulei de măsline|469|43|47|13|13|Prânz|Coace cartofii dulci 30 de minute la 200°C. Gătește puiul în tigaie și servește cu broccoli.|0;Somon cu orez și spanac|140 g somon, 70 g orez alb (uscat), 100 g spanac, 5 g ulei de măsline|610|36|59|24|22|Prânz|Fierbe orezul. Coace somonul 12 minute și servește cu spanac călit.|0;Supă cremă de dovleac|300 g dovleac, 80 g cartofi, 50 g ceapă, 8 g ulei de măsline, 15 g semințe de dovleac|314|10|39|16|5|Prânz|Fierbe dovleacul, cartofii și ceapa, mixează cu blenderul. Presară semințe de dovleac.|1;Salată de quinoa cu năut|60 g quinoa (uscată), 40 g năut (uscat), 80 g castraveți, 100 g roșii, 10 g ulei de măsline, 30 g telemea|563|23|70|23|9|Prânz|Fierbe quinoa și năutul. Amestecă cu legumele tăiate și telemeaua, dresează cu ulei.|1;Pește la cuptor cu legume|200 g pește alb, 150 g cartofi, 100 g dovlecei, 8 g ulei de măsline|367|40|29|10|16|Cină|Coace peștele și legumele la 200°C, 25 de minute, cu ulei și condimente.|0;Omletă cu legume la cuptor|3 ouă, 80 g ardei gras, 80 g ciuperci, 30 g telemea, 5 g ulei de măsline|397|29|9|27|7|Cină|Pune legumele tăiate într-o tavă, toarnă ouăle bătute, adaugă telemeaua și coace 20 de minute.|1;Curcan cu legume la grătar|180 g piept de curcan, 120 g dovlecei, 100 g vinete, 8 g ulei de măsline|323|46|10|11|14|Cină|Frige curcanul și legumele 6-8 minute pe fiecare parte.|0;Vinete la cuptor cu iaurt|300 g vinete, 100 g iaurt grecesc, 5 g usturoi, 10 g ulei de măsline, 80 g roșii|282|13|27|16|6|Cină|Coace vinetele, toacă-le, amestecă cu iaurt, usturoi și ulei. Servește cu roșii.|1;Salată caldă cu pui și spanac|150 g piept de pui, 80 g spanac, 100 g roșii, 10 g ulei de măsline, 10 g nuci|370|39|8|21|12|Cină|Gătește puiul în tigaie, amestecă-l cu spanacul, roșiile și nucile.|0;Ardei umpluți cu quinoa|250 g ardei gras, 50 g quinoa (uscată), 80 g carne tocată de vită, 100 g roșii tăiate la conservă, 40 g ceapă|427|27|55|12|11|Cină|Fierbe quinoa, amestec-o cu carnea și roșiile, umple ardeii și coace 30 de minute.|0;Tofu cu legume la tigaie|180 g tofu, 120 g broccoli, 60 g morcov, 60 g ardei gras, 10 g ulei de măsline, 50 g orez alb (uscat)|486|22|61|20|10|Cină|Rumenește tofu, adaugă legumele și gătește 8 minute. Servește cu orez.|1;Supă de pui cu legume și tăiței|120 g piept de pui, 70 g morcov, 40 g ceapă, 100 g cartofi, 20 g paste (uscate)|336|33|42|4|8|Cină|Fierbe puiul cu legumele, adaugă pastele la sfârșit și gătește 12 minute.|0;Conopidă la cuptor cu mozzarella|300 g conopidă, 50 g mozzarella light, 1 ou, 5 g ulei de măsline|283|24|17|15|7|Cină|Coace conopida 20 de minute, adaugă oul bătut și mozzarella, mai coace 10 minute.|1;Dovlecei umpluți cu curcan|300 g dovlecei, 120 g piept de curcan, 30 g ceapă, 80 g roșii tăiate la conservă, 30 g mozzarella light|269|40|16|5|11|Cină|Scobește dovleceii, umple-i cu curcan călit și roșii, adaugă mozzarella și coace 25 de minute.|0;Caserolă de legume cu ou|150 g cartofi, 120 g dovlecei, 2 ouă, 50 g lapte 1,5%, 30 g mozzarella light|367|27|33|14|6|Cină|Taie cartofii și dovleceii, toarnă ouăle bătute cu lapte, adaugă mozzarella și coace 30 de minute.|1;Creveți cu usturoi și broccoli|170 g creveți, 150 g broccoli, 10 g ulei de măsline, 5 g usturoi|291|39|12|11|19|Cină|Călește usturoiul, adaugă creveții și broccoli, gătește 6 minute.|0;Frigărui de porc cu legume|160 g mușchi de porc, 100 g ardei gras, 60 g ceapă, 8 g ulei de măsline|350|35|11|18|13|Cină|Înșiră carnea și legumele pe frigărui și coace sau prăjește 15 minute.|0;Fasole albă cu legume la cuptor|200 g fasole albă conservă, 60 g ceapă, 150 g roșii tăiate la conservă, 8 g ulei de măsline, 60 g ardei gras|322|15|47|10|5|Cină|Amestecă fasolea cu ceapa, ardeiul și roșiile și coace 25 de minute la 190°C.|1;Hummus cu morcov și castraveți|60 g hummus, 100 g morcov, 100 g castraveți|156|6|22|6|5|Gustare|Taie morcovul și castraveții bastonașe și servește cu hummus.|1;Iaurt grecesc cu miere și nuci|150 g iaurt grecesc, 10 g miere, 15 g nuci|274|16|16|17|7|Gustare|Amestecă iaurtul cu mierea și presară nuci.|1;Măr cu unt de arahide|150 g măr, 20 g unt de arahide|196|5|25|10|4|Gustare|Taie mărul felii și servește cu unt de arahide.|1;Ouă fierte cu roșii|2 ouă, 100 g roșii|175|15|5|11|3|Gustare|Fierbe ouăle 9 minute și servește cu roșii.|1;Brânză de vaci cu castraveți|150 g brânză de vaci, 100 g castraveți|162|17|8|6|4|Gustare|Amestecă brânza de vaci cu castraveții tăiați cuburi.|1;Smoothie de afine|100 g afine, 100 g iaurt grecesc, 100 g lapte 1,5%|199|13|23|7|7|Gustare|Mixează afinele cu iaurtul și laptele.|1;Ovăz cu lapte și banană|40 g fulgi de ovăz, 150 g lapte 1,5%, 60 g banană|273|11|45|5|3|Gustare|Fierbe ovăzul în lapte, adaugă banana feliată.|1;Migdale și portocală|25 g migdale, 150 g portocală|215|7|24|13|5|Gustare|Servește migdalele cu o portocală.|1;Budincă de ciocolată cu chia|25 g semințe de chia, 200 g lapte 1,5%, 8 g cacao pudră, 10 g miere|260|13|33|12|4|Desert|Amestecă chia cu lapte, cacao și miere, lasă la frigider peste noapte.|1;Banană la cuptor cu ciocolată|150 g banană, 15 g ciocolată neagră|215|2|44|5|3|Desert|Taie banana în două, pune ciocolata deasupra și coace 8 minute la 180°C.|1;Brownie cu banană și ovăz|100 g banană, 30 g fulgi de ovăz, 1 ou, 10 g cacao pudră, 10 g miere|335|14|55|9|4|Desert|Mixează banana cu ovăzul, oul, cacao și mierea. Coace 18 minute la 180°C într-o formă mică.|1;Înghețată de banană și cacao|150 g banană, 8 g cacao pudră, 50 g lapte 1,5%|174|5|42|2|3|Desert|Congelează banana tăiată felii, apoi mixeaz-o cu cacao și lapte.|1;Iaurt cu cacao și căpșuni|150 g iaurt grecesc, 5 g cacao pudră, 100 g căpșuni, 8 g miere|213|15|23|8|7|Desert|Amestecă iaurtul cu cacao și mierea, servește cu căpșuni.|1;Mere coapte cu nuci și miere|200 g măr, 15 g nuci, 10 g miere|232|3|38|10|3|Desert|Scobește mărul, umple-l cu nuci și miere și coace 25 de minute la 180°C.|1").split(";").map(function(s){var a=s.split("|");return{n:a[0],d:a[1],k:+a[2],p:+a[3],c:+a[4],f:+a[5],l:+a[6],t:a[7],h:a[8]||"",v:a[9]==="1"}});
-var VEG=["Ovăz cu banană","Clătite proteice","Iaurt cu fructe și nuci","Ouă ochiuri pe pâine","Mămăligă cu brânză și ou","Budincă de chia","Smoothie proteic","Omletă cu legume și brânză","Fasole bătută","Tocăniță de linte","Orez cu legume și ou","Zacuscă cu pâine și ou","Omletă cu spanac","Cremă de năut și dovlecei","Cartofi gratinați","Brânză de vaci cu roșii","Banană cu unt de arahide","Ou fiert și morcov","Ovăz peste noapte"];R.forEach(function(r){if(VEG.indexOf(r.n)>=0)r.v=true});
-var W=[["Push / Pull / Legs","6 zile · avansat",[["Push: piept, umeri, triceps","Împins la bancă, împins pe înclinat cu gantere, ridicări laterale, împins militar, extensii triceps"],["Pull: spate, biceps","Tracțiuni, ramat cu bara, helcometru, flexii cu gantere, flexii ciocan"],["Legs: picioare","Genuflexiuni, îndreptări românești, presă, fandări, ridicări pe vârfuri"]]],["Upper / Lower","4 zile · intermediar",[["Upper A","Bancă, ramat cu bara, împins militar, tracțiuni, flexii, triceps"],["Lower A","Genuflexiuni, îndreptări românești, fandări, ridicări pe vârfuri"],["Upper B","Împins pe înclinat, helcometru, ridicări laterale, ciocan, extensii"],["Lower B","Presă, hip thrust, flexii picior, abdomen"]]],["Full body","3 zile · începător",[["Ziua 1, 2, 3 (cu pauză între)","Genuflexiuni, împins la bancă, ramat, împins militar, planșă"]]],["Split clasic pe mușchi","5 zile · intermediar",[["Piept","Bancă, înclinat, fluturări, flotări"],["Spate","Tracțiuni, ramat, helcometru, îndreptări"],["Umeri","Împins militar, laterale, umăr spate, ridicări frontale"],["Brațe","Flexii cu bara, ciocan, scripete triceps, franțuzești"],["Picioare + abdomen","Genuflexiuni, fandări, presă, crunch"]]],["Începător 5x5","3 zile · începător",[["Ziua A","Genuflexiuni 5x5, bancă 5x5, ramat cu bara 5x5"],["Ziua B","Genuflexiuni 5x5, împins militar 5x5, îndreptări 1x5"]]],["Acasă fără aparate","3-4 zile · începător",[["Circuit (3 tururi)","Flotări, genuflexiuni, fandări, planșă, burpees. Pauză 60 s."]]],["Acasă cu gantere","3 zile · începător",[["Corp de sus","Împins cu gantere, ramat cu o mână, umeri, flexii, triceps"],["Corp de jos","Genuflexiuni goblet, fandări, îndreptări, ridicări pe vârfuri"],["Full body","Thrusters, ramat, fandări laterale, planșă"]]],["Calistenie","4 zile · intermediar",[["Împingere","Flotări, flotări diamant, dips, pike push-up"],["Tragere","Tracțiuni, rame australiene, tracțiuni cu priză îngustă"],["Picioare","Genuflexiuni bulgare, pistol squat asistat, hip thrust"],["Core","Planșă, ridicări de picioare, L-sit, mountain climbers"]]],["Slăbit: circuit + cardio","4 zile · toate nivelurile",[["Circuit forță","Genuflexiuni, flotări, ramat, fandări, planșă. 45 s lucru, 15 s pauză"],["Cardio ușor","30-40 min mers rapid sau bicicletă"],["HIIT","8 runde: 30 s sprint, 60 s mers"]]],["Fese și picioare","4 zile · toate nivelurile",[["Fese A","Hip thrust, genuflexiuni sumo, fandări, abductori"],["Picioare","Presă, îndreptări românești, goblet squat, ridicări pe vârfuri"],["Fese B","Hip thrust cu pauză, pași laterali cu bandă, kickback la scripete"]]],["HIIT 20 minute","3 zile · intermediar",[["Rundă (4 tururi)","40 s burpees, 40 s genuflexiuni sărite, 40 s mountain climbers, 40 s flotări. Pauză 60 s."]]],["Sală, doar 2 zile","2 zile · ocupați",[["Ziua 1","Genuflexiuni, bancă, ramat, umeri, planșă"],["Ziua 2","Îndreptări, împins pe înclinat, tracțiuni, fandări, abdomen"]]],["Mobilitate și stretching","zilnic 15 min",[["Rutină","Pisică-vacă, genuflexiune adâncă ținută, deschideri șold, rotiri umeri, întinderi spate și picioare"]]]];
-var EX={"Piept":"Împins la bancă,Împins pe înclinat,Fluturări cu gantere,Cable crossover,Flotări,Dips,Pec deck,Pullover","Spate":"Tracțiuni,Ramat cu bara,Helcometru,Ramat cu gantera,Îndreptări,Ramat la scripete,Pullover la scripete,Hiperextensii","Umeri":"Împins militar,Ridicări laterale,Ridicări frontale,Umăr spate (reverse fly),Arnold press,Face pull,Ridicări de umeri (shrugs)","Biceps":"Flexii cu bara,Flexii cu gantere,Ciocan,Flexii pe bancă Scott,Flexii la scripete,Flexii concentrate","Triceps":"Extensii la scripete,Franțuzești,Dips la bancă,Împins cu priză îngustă,Kickback,Extensii deasupra capului","Picioare":"Genuflexiuni,Presă,Fandări,Genuflexiuni bulgare,Îndreptări românești,Extensii picior,Flexii picior,Ridicări pe vârfuri","Fese":"Hip thrust,Genuflexiuni sumo,Pași laterali cu bandă,Kickback la scripete,Good morning,Abductori","Abdomen":"Planșă,Crunch,Ridicări de picioare,Russian twist,Rotiri cu roata,Mountain climbers,Bicicletă","Cardio":"Alergare,Mers rapid,Bicicletă,Coardă,Săritura stelei,Burpees,Înot,Eliptic"};
-function ent(){return S.log[vd]||[]}
-function rateOf(p){if(p.rate!=null)return +p.rate;var g=+p.goal||0;return g<0?-0.5:g>0?0.25:0}
-function bmrOf(p){var bf=+p.bf;if(bf>=5&&bf<=60)return{v:370+21.6*p.w*(1-bf/100),m:"Katch-McArdle, cu grăsime corporală"};return{v:10*p.w+6.25*p.h-5*p.age+(p.sex==="m"?5:-161),m:"Mifflin-St Jeor"}}
-function actKcal(p){var st=p.st!=null?+p.st:6000,se=p.se!=null?+p.se:3,du=p.du!=null?+p.du:60,mt=p.mt!=null?+p.mt:5;return{s:Math.round(Math.max(0,st-4000)*0.0004*p.w),t:Math.round(se*Math.max(0,mt-1)*p.w*(du/60)/7)}}
-function tdeeFormula(p){var b=bmrOf(p).v;if(p.am==="det"){var a=actKcal(p);return Math.round(b*1.2+a.s+a.t)}return Math.round(b*p.act)}
-function tdeeOf(p){if(p.useCal&&p.cal)return Math.round(p.cal);return tdeeFormula(p)}
-function actRead(x){var c=$("#"+x+"c");if(c)S.p.act=+c.value;["st","se","du","mt"].forEach(function(k){var e=$("#"+x+k);if(e&&e.value!=="")S.p[k]=+e.value})}
-function pRead(){var q=S.p,g=function(i){var e=$("#"+i);return e?e.value:null};if(g("ps"))q.sex=g("ps");if(+g("pa"))q.age=+g("pa");if(+g("pH"))q.h=+g("pH");if(+g("pw"))q.w=+g("pw");var f=$("#pf");if(f)q.bf=+f.value||0;actRead("p")}
-function actMode(x,m){if(x==="o")obRead();else pRead();S.p.am=m;go()}
-function actFields(x){var p=S.p,det=p.am==="det",V=function(k,d){return p[k]!=null?p[k]:d};function op(v,t,c){return'<option value="'+v+'"'+(String(c)===String(v)?" selected":"")+">"+t+"</option>"}
-var h='<div class="row" style="margin:12px 0 6px"><span class="mut">Activitate:</span><button class="chip'+(det?"":" on")+'" onclick="actMode(\''+x+'\',\'sim\')">Simplu</button><button class="chip'+(det?" on":"")+'" onclick="actMode(\''+x+'\',\'det\')">Detaliat: pași + antrenamente</button></div>';
-if(!det)return h+'<label>Cât de activ ești<select id="'+x+'c">'+op(1.2,"Sedentar (birou, puțină mișcare)",p.act)+op(1.375,"Ușor activ (antrenament 1-3 zile/săpt)",p.act)+op(1.55,"Moderat activ (3-5 zile/săpt)",p.act)+op(1.725,"Foarte activ (6-7 zile/săpt)",p.act)+op(1.9,"Extrem (muncă fizică + antrenament zilnic)",p.act)+'</select></label><p class="mut" style="margin:6px 0 0;font-size:12px">Dacă ești între două variante, alege-o pe cea mai mică.</p>';
-return h+'<div class="g2"><label>Pași pe zi<input id="'+x+'st" type="number" value="'+V("st",6000)+'"></label><label>Antrenamente pe săptămână<input id="'+x+'se" type="number" min="0" max="14" value="'+V("se",3)+'"></label><label>Durata unui antrenament (min)<input id="'+x+'du" type="number" value="'+V("du",60)+'"></label><label>Intensitate<select id="'+x+'mt">'+op(3.5,"Ușoară",V("mt",5))+op(5,"Moderată",V("mt",5))+op(7,"Intensă",V("mt",5))+'</select></label></div><p class="mut" style="margin:6px 0 0;font-size:12px">Primii 4000 de pași sunt deja în baza calculului. Moderată = antrenament obișnuit cu greutăți, intensă = ritm susținut sau cardio greu.</p>'}
-function kcalFor(p,r){var td=tdeeOf(p),fl=p.sex==="m"?1500:1200;return Math.max(fl,Math.round(td+r*1100),r<0?Math.round(td*0.7):0)}
-function goal(){var p=S.p,r=rateOf(p),k=kcalFor(p,r),pr=Math.round((r<0?2:r>0?1.8:1.6)*p.w),fa=Math.round(Math.max(0.8*p.w,k*0.25/9)),b=bmrOf(p);return{k:k,p:pr,f:fa,c:Math.max(0,Math.round((k-pr*4-fa*9)/4)),td:tdeeOf(p),b:Math.round(b.v),m:b.m}}
-function sum(){var t={k:0,p:0,c:0,f:0};ent().forEach(function(e){t.k+=e.k;t.p+=e.p;t.c+=e.c;t.f+=e.f});return t}
-function bar(l,a,b){return'<div><div class="mut">'+l+" "+Math.round(a)+" / "+b+' g</div><div class="bar"><i style="width:'+Math.min(100,a/Math.max(1,b)*100)+'%"></i></div></div>'}
-function scanCard(){if(S.busy)return'<div class="card"><h2>Un moment…</h2><span class="mut">Se procesează.</span></div>';
-if(S.msg)return'<div class="card"><span class="mut">'+esc(S.msg)+"</span></div>";
-if(!S.scan)return"";var s=S.scan;return'<div class="card"><h2>Rezultat scanare</h2><p class="mut" style="margin:0 0 8px">Estimare automată. Corectează dacă e nevoie.</p><div class="g2"><label>Nume<input id="sn" value="'+esc(s.n)+'"></label><label>kcal<input id="sk" type="number" value="'+s.k+'"></label><label>Proteine (g)<input id="sp" type="number" value="'+s.p+'"></label><label>Carbo (g)<input id="sc" type="number" value="'+s.c+'"></label><label>Grăsimi (g)<input id="sg" type="number" value="'+s.f+'"></label></div><div class="row" style="margin-top:10px"><button class="p" onclick="addScan()">Adaugă în azi</button><button onclick="S.scan=null;go()">Renunță</button></div></div>'}
-function azi(){var g=goal(),t=sum(),left=g.k-Math.round(t.k),pct=Math.min(1,t.k/g.k),C=2*Math.PI*52;
-$("#hs").textContent=vd!==day?dayLabel():(left>=0?"Mai ai "+left+" kcal azi":"Ai depășit cu "+(-left)+" kcal");
-var h=ackCard()+scanCard()+bcCard()+dayNav()+'<div class="card row sp"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="var(--bd)" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="'+(left<0?"var(--or)":"var(--ac)")+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C*pct+" "+C+'" transform="rotate(-90 65 65)"/><text x="65" y="63" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">'+Math.round(t.k)+'</text><text x="65" y="82" text-anchor="middle" font-size="11" fill="var(--mut)">din '+g.k+' kcal</text></svg><div style="flex:1;min-width:150px">'+bar("Proteine",t.p,g.p)+"<br>"+bar("Carbo",t.c,g.c)+"<br>"+bar("Grăsimi",t.f,g.f)+"</div></div>";
-h+=sug()+waCard();h+='<div class="card"><h2>Adaugă mâncare</h2>'+mealChips()+quick()+'<div class="row" style="margin-top:8px"><input id="fs" list="fl" placeholder="Caută aliment" value="'+esc(S.fq||"")+'" style="flex:1;min-width:140px"><datalist id="fl">'+FA().map(function(f){return"<option>"+f[0]+"</option>"}).join("")+'</datalist><input id="fg" type="number" value="'+(S.fgv||100)+'" style="width:80px"><span class="mut">g</span><button class="p" onclick="addF()">+</button></div>'+(S.fm?'<p class="mut" style="margin:8px 0 0;color:var(--or)">'+esc(S.fm)+"</p>":"")+'<div class="row" style="margin-top:8px"><button onclick="bcOpen()">📦 Cod de bare</button>'+(PHOTO?'<span class="mut">sau 📷 pentru farfurie</span>':"")+'</div>'+manualFood()+ownFood()+'</div>';
-h+=eaten();return h}
-function wa(n){S.wa[vd]=Math.max(0,(S.wa[vd]||0)+n);save();go()}
-function waCard(){var g=Math.max(1500,Math.round(S.p.w*35/250)*250),c=S.wa[vd]||0;return'<div class="card"><div class="row sp"><h2 style="margin:0">Apă 💧</h2><span class="mut">'+c+" / "+g+' ml</span></div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,c/g*100)+'%"></i></div><div class="row"><button class="p" onclick="wa(250)">+250 ml</button><button onclick="wa(500)">+500 ml</button><button onclick="wa(-250)">−250</button></div></div>'}
-var CAM=null,RD=null,DT=null,IT=[],MC={};
-function stopCam(){DT=null;try{if(RD){RD.reset();RD=null}}catch(e){}if(CAM){CAM.getTracks().forEach(function(t){t.stop()});CAM=null}}
-function bcOpen(){S.cam=1;S.prod=null;S.msg="";go();startCam()}
-function bcClose(){S.cam=0;S.prod=null;S.sr=[];go()}
-function bmsg(t){var m=$("#bm");if(m)m.textContent=t}
-async function startCam(){try{var v=$("#bv");if(window.BarcodeDetector){CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});v.srcObject=CAM;await v.play();var fm=(await BarcodeDetector.getSupportedFormats()).filter(function(f){return["ean_13","ean_8","upc_a","upc_e"].indexOf(f)>=0}),det=new BarcodeDetector(fm.length?{formats:fm}:undefined);DT=det;(function tick(){if(DT!==det||!S.cam)return;det.detect(v).then(function(c){if(c.length)found(c[0].rawValue);else setTimeout(tick,300)}).catch(function(){setTimeout(tick,500)})})()}
-else{await loadZX();RD=new ZXing.BrowserMultiFormatReader();RD.decodeFromConstraints({video:{facingMode:"environment"}},"bv",function(r){if(r)found(r.getText())})}}catch(e){bmsg(e&&e.name==="NotAllowedError"?"Camera e blocată. Permite accesul în setările browserului sau folosește poza cu codul.":"Camera nu a pornit aici. Folosește poza cu codul sau scrie codul ori numele.")}}
-function found(c){stopCam();S.cam=0;lookup(c)}
-async function lookup(code){code=String(code||"").replace(/\D/g,"");if(!code)return;stopCam();S.busy=1;S.cam=0;S.msg="";S.sr=[];go();
-try{var r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=code,product_name,brands,nutriments,serving_quantity"),d=await r.json(),p=d.status===0?null:prodFrom(d.product,code);if(p)S.prod=p;else S.msg="Produsul "+code+" nu e în Open Food Facts sau nu are calorii. Caută-l după nume sau adaugă manual."}catch(e){S.msg=NETMSG}S.busy=0;go()}
-var NETMSG="Nu m-am putut conecta la Open Food Facts. Verifică internetul. În claude.ai căutarea nu merge, doar pe site-ul tău (GitHub Pages).";
-function loadZX(){return window.ZXing?Promise.resolve():new Promise(function(ok,no){var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-function prodFrom(pr,code){var n=pr&&pr.nutriments,k=n&&(n["energy-kcal_100g"]!=null?+n["energy-kcal_100g"]:n["energy_100g"]!=null?n["energy_100g"]/4.184:null);if(!pr||k==null||isNaN(k))return null;var r1=function(x){return Math.round((+x||0)*10)/10};return{n:(pr.product_name||"Produs")+(pr.brands?" ("+String(pr.brands).split(",")[0]+")":""),k:k,p:r1(n.proteins_100g),c:r1(n.carbohydrates_100g),f:r1(n.fat_100g),g:Math.round(+pr.serving_quantity)||100,code:code||pr.code||""}}
-function bcQuery(){var q=($("#bc").value||"").trim();if(!q)return;if(/^\d{6,14}$/.test(q))lookup(q);else nameSearch(q)}
-async function nameSearch(q){stopCam();S.busy=1;S.cam=0;S.msg="";S.sr=[];go();
-try{var r=await fetch("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=15&fields=code,product_name,brands,nutriments,serving_quantity"),d=await r.json();S.sr=(d.products||[]).map(function(x){return prodFrom(x,x.code)}).filter(Boolean).slice(0,8);if(!S.sr.length)S.msg="Nu am găsit produse cu acest nume. Încearcă alt cuvânt sau adaugă manual."}catch(e){S.msg=NETMSG}S.busy=0;go()}
-function selSr(i){S.prod=S.sr[i];S.sr=[];go()}
-function bcPhoto(inp){var f=inp.files[0];inp.value="";if(!f)return;stopCam();bmsg("Citesc codul…");(async function(){var code=null;try{if(window.BarcodeDetector){var c=await new BarcodeDetector().detect(await createImageBitmap(f));if(c.length)code=c[0].rawValue}if(!code){await loadZX();code=(await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(URL.createObjectURL(f))).getText()}}catch(e){}
-if(code)found(code);else bmsg("Nu am putut citi codul din poză. Apropie-te, ține telefonul drept și bine luminat, sau scrie codul.")})()}
-function addProd(){var s=S.prod,g=+$("#pg2").value||0,m=g/100;addE({n:s.n+" "+g+" g",k:s.k*m,p:s.p*m,c:s.c*m,f:s.f*m});S.prod=null;save();go()}
-function bcCard(){if(S.prod){var s=S.prod;return'<div class="card"><h2>'+esc(s.n)+'</h2><p class="mut" style="margin:0 0 8px">La 100 g: '+Math.round(s.k)+' kcal · '+s.p+' g proteine · '+s.c+' g carbo · '+s.f+' g grăsimi</p><div class="row"><input id="pg2" type="number" value="'+s.g+'" style="width:90px"><span class="mut">g</span><button class="p" onclick="addProd()">Adaugă în azi</button><button onclick="S.prod=null;go()">Renunță</button></div><p class="mut" style="margin:8px 0 0">Date: © <a href="https://world.openfoodfacts.org/product/'+s.code+'" target="_blank" rel="noopener" style="color:var(--ac)">Open Food Facts</a> contributors</p></div>'}
-if(S.sr&&S.sr.length)return'<div class="card"><h2>Alege produsul</h2>'+S.sr.map(function(x,i){return'<div class="row sp" style="padding:6px 0;border-top:1px solid var(--bd)"><span>'+esc(x.n)+'<div class="mut">'+Math.round(x.k)+' kcal / 100 g</div></span><button class="p" onclick="selSr('+i+')">Alege</button></div>'}).join("")+'<button style="margin-top:8px" onclick="S.sr=[];go()">Închide</button></div>';
-if(S.cam)return'<div class="card"><h2>Caută produsul</h2><video id="bv" playsinline muted style="width:100%;border-radius:14px;background:#000;max-height:220px"></video><p id="bm" class="mut" style="margin:6px 0">Ține codul de bare la 15-20 cm, drept și bine luminat.</p><div class="row"><input id="bc" placeholder="cod de bare sau nume produs" style="flex:1;min-width:140px"><button class="p" onclick="bcQuery()">Caută</button></div><div class="row" style="margin-top:8px"><button onclick="$(\'#bpf\').click()">📷 Poză cu codul</button><button onclick="bcClose()">Închide</button></div><input id="bpf" type="file" accept="image/*" capture="environment" hidden onchange="bcPhoto(this)"></div>';return""}
-function toL(i){S.sl[i]=(S.sl[i]||0)+1;save();go()}
-function slN(i,d){S.sl[i]=(S.sl[i]||0)+d;if(S.sl[i]<=0)delete S.sl[i];save();go()}
-function ck(i){var t=IT[i];S.ck[t]=!S.ck[t];save()}
-function cpL(){var x=IT.map(function(t){return"- "+t+(MC[t]>1?" ×"+MC[t]:"")}).join("\n");try{navigator.clipboard.writeText(x);$("#hs").textContent="Lista a fost copiată"}catch(e){}}
-function lstView(){var ks=Object.keys(S.sl);if(!ks.length)return'<div class="card"><h2>Lista de cumpărături</h2><p class="mut">E goală. Apasă „+ Listă” la o rețetă ca s-o adaugi.</p></div>';
-var cost=0,m={};ks.forEach(function(i){var r=R[i],n=S.sl[i];cost+=r.l*n;r.d.split(", ").forEach(function(t){m[t]=(m[t]||0)+n})});IT=Object.keys(m);MC=m;
-return'<div class="card"><h2>Rețete alese</h2>'+ks.map(function(i){return'<div class="row sp"><span>'+R[i].n+'</span><span><button class="x" onclick="slN('+i+',-1)">−</button> '+S.sl[i]+' <button class="x" onclick="slN('+i+',1)">+</button></span></div>'}).join("")+'<p class="mut" style="margin:8px 0 0">Cost estimat: ~'+cost+' lei</p></div><div class="card"><h2>De cumpărat</h2>'+IT.map(function(t,i){return'<label class="row" style="color:var(--tx);font-size:15px;margin:4px 0"><input type="checkbox" style="width:20px;height:20px;margin:0;padding:0" '+(S.ck[t]?"checked":"")+' onchange="ck('+i+')">'+t+(m[t]>1?" ×"+m[t]:"")+'</label>'}).join("")+'<div class="row" style="margin-top:10px"><button class="p" onclick="cpL()">Copiază lista</button><button onclick="S.sl={};S.ck={};save();go()">Golește</button></div></div>'}
-function ret(){var n=Object.keys(S.sl).length,ai=!!window.claude;return'<div class="card" style="padding:8px"><div class="chips"><button class="chip'+(S.rm==="rec"||(S.rm==="ai"&&!ai)?" on":"")+'" onclick="S.rm=\'rec\';go()">Rețete</button><button class="chip'+(S.rm==="lst"?" on":"")+'" onclick="S.rm=\'lst\';go()">Lista de cumpărături'+(n?" ("+n+")":"")+"</button>"+(ai?'<button class="chip'+(S.rm==="ai"?" on":"")+'" onclick="S.rm=\'ai\';go()">✨ Plan AI</button>':"")+"</div></div>"+(S.rm==="lst"?lstView():S.rm==="ai"&&ai?aiView():ret0())}
-var DISC="Valorile din aplicație (calorii, macro, ținte și rețete) sunt aproximative și au rol informativ. Nu înlocuiesc sfatul unui medic sau nutriționist. Dacă ai o afecțiune, ești în sarcină sau ai tulburări de alimentație, cere sfatul unui specialist înainte să-ți schimbi alimentația sau antrenamentul.";
-function ackCard(){if(S.ack)return"";return'<div class="card"><h2>Înainte să începi</h2><p class="mut" style="margin:0 0 8px">'+DISC+'</p><button class="p" onclick="S.ack=1;save();go()">Am înțeles</button></div>'}
-function aboutCard(){return'<div class="card"><h2>Despre și avertismente</h2><p class="mut" style="margin:0 0 8px">'+DISC+'</p><p class="mut" style="margin:0 0 8px">Datele despre produsele cu cod de bare provin din <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--ac)">Open Food Facts</a> (© Open Food Facts contributors), sub licența ODbL.</p>'+(PHOTO?'<p class="mut" style="margin:0">Estimările din poze sunt generate cu AI și pot fi greșite. Pozele se trimit pentru analiză doar când apeși scanarea.</p>':'<p class="mut" style="margin:0">Aplicația nu trimite poze nicăieri. Codul de bare scanat se caută în Open Food Facts.</p>')+'</div>'}
-function dataCard(){return'<div class="card"><h2>Datele mele</h2><p class="mut" style="margin:0 0 8px">Datele sunt salvate doar în acest browser. Fă o copie ca să nu le pierzi.</p><div class="row"><button class="p" onclick="exportD()">Salvează datele</button><button onclick="$(\'#rf\').click()">Restaurează</button></div><input id="rf" type="file" accept=".json,application/json" hidden onchange="importD(this)"></div>'}
-function exportD(){var o={app:"fitplan",v:1,p:S.p,log:S.log,wt:S.wt,wa:S.wa,sl:S.sl,ck:S.ck,fav:S.fav,cf:S.cf,wl:S.wl,rt:S.rt},b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="fitplan-"+day+".json";document.body.appendChild(a);a.click();a.remove();$("#hs").textContent="Copie salvată în descărcări"}
-function importD(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!=="fitplan"||!o.p)throw 0;S.p=o.p;S.log=o.log||{};S.wt=o.wt||[];S.wa=o.wa||{};S.sl=o.sl||{};S.ck=o.ck||{};S.fav=o.fav||[];S.cf=o.cf||[];S.wl=o.wl||[];S.rt=o.rt||90;save();go();$("#hs").textContent="Date restaurate"}catch(e){$("#hs").textContent="Fișier invalid"}};r.readAsText(f);inp.value=""}
-function obRead(){var m={oa:"age",oh:"h",ow:"w"};for(var id in m){var e=$("#"+id);if(e&&+e.value)S.p[m[id]]=+e.value}var f=$("#of");if(f)S.p.bf=+f.value||0;actRead("o")}
-function obRate(v){obSet("rate",v)}
-function obSet(k,v){obRead();S.p[k]=v;go()}
-function obNext(){obRead();S.ob++;go();scrollTo(0,0)}
-function obBack(){obRead();S.ob--;go();scrollTo(0,0)}
-function obDone(){S.p.ok=1;S.ack=1;S.ob=0;save();go();scrollTo(0,0)}
-function ob(){var p=S.p,st=S.ob,C=function(on){return on?" on":""};$("#nav").style.display="none";$("#hs").textContent="Să te cunoaștem";
-var dots='<div class="row" style="justify-content:center;gap:6px;margin-bottom:12px">'+[0,1,2].map(function(i){return'<span style="width:'+(i===st?22:8)+'px;height:8px;border-radius:9px;background:'+(i<=st?"var(--ac)":"var(--bd)")+'"></span>'}).join("")+"</div>",h="";
-function op(v,t,c){return'<option value="'+v+'"'+(String(c)===String(v)?" selected":"")+">"+t+"</option>"}
-if(st===0)h='<div class="card">'+dots+'<h2>Salut! 👋</h2><p class="mut" style="margin:0 0 12px">Răspunde la câteva întrebări ca să-ți calculăm caloriile pe zi. Durează un minut.</p><div class="mut" style="margin-bottom:6px">Sexul (pentru calcul)</div><div class="row"><button class="chip'+C(p.sex==="m")+'" onclick="obSet(\'sex\',\'m\')">Bărbat</button><button class="chip'+C(p.sex==="f")+'" onclick="obSet(\'sex\',\'f\')">Femeie</button></div><label style="margin-top:12px">Vârsta<input id="oa" type="number" value="'+p.age+'"></label><button class="p" style="width:100%;margin-top:14px" onclick="obNext()">Continuă</button></div>';
-else if(st===1)h='<div class="card">'+dots+'<h2>Corpul tău</h2><div class="g2"><label>Înălțime (cm)<input id="oh" type="number" value="'+p.h+'"></label><label>Greutate (kg)<input id="ow" type="number" step="0.1" value="'+p.w+'"></label></div><label style="margin-top:10px">Grăsime corporală % (opțional)<input id="of" type="number" step="0.1" placeholder="ex: 20 · lasă gol dacă nu știi" value="'+(p.bf||"")+'"></label>'+actFields("o")+'<div class="row" style="margin-top:14px"><button onclick="obBack()">Înapoi</button><button class="p" style="flex:1" onclick="obNext()">Continuă</button></div></div>';
-else{var g=goal();h='<div class="card">'+dots+'<h2>Care e țelul tău?</h2>'+rtiles("obRate")+'<p style="margin:12px 0 4px">Ținta ta zilnică: <b>'+g.k+' kcal</b></p><p class="mut" style="margin:0">'+g.p+' g proteine · '+g.c+' g carbo · '+g.f+' g grăsimi</p><p class="mut" style="margin:8px 0 0;font-size:12px">Consumi zilnic circa '+g.td+' kcal (formula '+g.m+').</p><p class="mut" style="margin:10px 0 0;font-size:12px">'+DISC+'</p><div class="row" style="margin-top:14px"><button onclick="obBack()">Înapoi</button><button class="p" style="flex:1" onclick="obDone()">Am înțeles, începem</button></div></div>'}
-$("#v").innerHTML=h}
-function calib(){var cut=Date.parse(day)-35*864e5,ws=S.wt.filter(function(x){return Date.parse(x.d)>=cut}).sort(function(a,b){return a.d<b.d?-1:1});
-if(ws.length<4)return{ok:0,m:"Notează greutatea de cel puțin 4 ori, pe parcursul a 2-3 săptămâni (acum: "+ws.length+")."};
-var t0=Date.parse(ws[0].d),t1=Date.parse(ws[ws.length-1].d),span=Math.round((t1-t0)/864e5);
-if(span<14)return{ok:0,m:"Ai nevoie de măsurători pe cel puțin 14 zile (acum: "+span+")."};
-var tot=[];Object.keys(S.log).forEach(function(d){var t=Date.parse(d);if(t>=t0&&t<=t1&&d!==day){var k=S.log[d].reduce(function(a,e){return a+e.k},0);if(k>=800)tot.push(k)}});
-if(tot.length<10||tot.length<0.6*span)return{ok:0,m:"Notează mâncarea în cel puțin 10 zile din perioada cu greutate (acum: "+tot.length+" din "+span+")."};
-var avg=tot.reduce(function(a,b){return a+b},0)/tot.length,xs=ws.map(function(x){return(Date.parse(x.d)-t0)/864e5}),ys=ws.map(function(x){return x.w}),mx=xs.reduce(function(a,b){return a+b},0)/xs.length,my=ys.reduce(function(a,b){return a+b},0)/ys.length,nu=0,de=0;
-xs.forEach(function(x,i){nu+=(x-mx)*(ys[i]-my);de+=(x-mx)*(x-mx)});var sl=de?nu/de:0,f=tdeeFormula(S.p),est=Math.min(1.3*f,Math.max(0.7*f,avg-sl*7700));
-return{ok:1,est:Math.round(est),avg:Math.round(avg),sl:sl*7,span:span,n:tot.length,f:f}}
-function useCal(on,v){S.p.useCal=on;if(on)S.p.cal=v;save();go()}
-function calibCard(){var c=calib(),h='<div class="card"><h2>Calibrare după datele tale</h2><p class="mut" style="margin:0 0 8px">Formula e o estimare de început. După 2-3 săptămâni de mâncare notată și greutate măsurată, aplicația poate calcula cât consumi tu cu adevărat.</p>';
-if(!c.ok)return h+'<p class="mut" style="margin:0">'+c.m+"</p></div>";
-h+='<div class="g4" style="grid-template-columns:repeat(3,1fr)"><div><b>'+c.avg+'</b><div class="mut">kcal mâncate/zi (medie)</div></div><div><b>'+(c.sl>0?"+":"")+c.sl.toFixed(2)+'</b><div class="mut">kg pe săptămână</div></div><div><b>'+c.est+'</b><div class="mut">consum estimat (formula: '+c.f+')</div></div></div><p class="mut" style="margin:8px 0">Merge corect doar dacă ai notat tot ce ai mâncat și băut cu calorii. Dacă ai uitat mese, valoarea va ieși prea mică.</p>';
-h+=S.p.useCal?'<p style="margin:0 0 8px">Folosești valoarea calibrată: <b>'+Math.round(S.p.cal)+' kcal</b></p><div class="row"><button class="p" onclick="useCal(1,'+c.est+')">Actualizează</button><button onclick="useCal(0)">Înapoi la formulă</button></div>':'<button class="p" onclick="useCal(1,'+c.est+')">Folosește valoarea calibrată</button>';
-return h+"</div>"}
-function bfCat(p,sex){var c=sex==="m"?[[2,"Grăsime esențială"],[6,"Atlet"],[14,"Fitness"],[18,"Medie"],[25,"Obezitate"]]:[[10,"Grăsime esențială"],[14,"Atlet"],[21,"Fitness"],[25,"Medie"],[32,"Obezitate"]],r="Sub grăsimea esențială";c.forEach(function(x){if(p>=x[0])r=x[1]});return r}
-function bv(k,d){var v=S.bi[k];return v!=null&&v!==""?v:d}
-function bfRead(){var m={bfa:"a",bfw:"w",bfh:"h",bfwa:"wa",bfn:"ne",bfhi:"hi"};for(var id in m){var e=$("#"+id);if(e)S.bi[m[id]]=e.value}}
-function bfTab(t){bfRead();S.bt=t;S.bfr=null;go()}
-function bfGo(){bfRead();var sex=S.p.sex,a=+bv("a",S.p.age),w=+bv("w",S.p.w),h=+bv("h",S.p.h),pct=NaN;
-if(S.bt==="imc"){if(a&&w&&h)pct=1.2*(w/Math.pow(h/100,2))+0.23*a-10.8*(sex==="m"?1:0)-5.4}
-else{var wa=+bv("wa",0),ne=+bv("ne",0),hi=+bv("hi",0);if(h&&wa&&ne){if(sex==="m"&&wa>ne)pct=495/(1.0324-0.19077*Math.log10(wa-ne)+0.15456*Math.log10(h))-450;if(sex==="f"&&hi&&wa+hi>ne)pct=495/(1.29579-0.35004*Math.log10(wa+hi-ne)+0.221*Math.log10(h))-450}}
-if(!isFinite(pct)||pct<2||pct>65){S.bfr={err:1};go();return}
-pct=Math.round(pct*100)/100;S.bfr={pct:pct,cat:bfCat(pct,sex),fm:Math.round(w*pct)/100,lm:Math.round(w*(100-pct))/100};go()}
-function bfUse(){S.p.bf=Math.round(S.bfr.pct*10)/10;S.p.ok=1;save();go();$("#hs").textContent="Valoarea e folosită la calcul"}
-function bfCard(){var f=S.p.sex==="f",im=S.bt==="imc",r=S.bfr;
-var h='<div class="card"><h2>Calculator % grăsime</h2><div class="row" style="margin-bottom:10px"><button class="chip'+(im?" on":"")+'" onclick="bfTab(\'imc\')">Metoda IMC</button><button class="chip'+(im?"":" on")+'" onclick="bfTab(\'navy\')">Metoda U.S. Navy</button></div><p class="mut" style="margin:0 0 8px">Sex: '+(f?"Femeie":"Bărbat")+' (din profil)</p><div class="g2">';
-if(im)h+='<label>Vârstă (ani)<input id="bfa" type="number" value="'+bv("a",S.p.age)+'"></label><label>Greutate (kg)<input id="bfw" type="number" step="0.1" value="'+bv("w",S.p.w)+'"></label><label>Înălțime (cm)<input id="bfh" type="number" value="'+bv("h",S.p.h)+'"></label>';
-else{h+='<label>Înălțime (cm)<input id="bfh" type="number" value="'+bv("h",S.p.h)+'"></label><label>Greutate (kg)<input id="bfw" type="number" step="0.1" value="'+bv("w",S.p.w)+'"></label><label>Talie, la buric (cm)<input id="bfwa" type="number" step="0.1" value="'+bv("wa","")+'"></label><label>Gât, sub laringe (cm)<input id="bfn" type="number" step="0.1" value="'+bv("ne","")+'"></label>';if(f)h+='<label>Șold, cel mai lat (cm)<input id="bfhi" type="number" step="0.1" value="'+bv("hi","")+'"></label>'}
-h+='</div><button class="p" style="margin-top:12px;width:100%" onclick="bfGo()">Calculează</button>';
-if(r&&r.err)h+='<p class="mut" style="margin:10px 0 0">Verifică valorile. Nu am putut calcula cu ele.</p>';
-else if(r)h+='<div style="text-align:center;margin-top:14px"><div class="mut">Procentul de grăsime</div><div style="font-size:30px;font-weight:700">'+r.pct+'%</div><div class="mut" style="margin-top:8px">Te încadrezi în categoria</div><div style="font-size:20px;font-weight:700">'+r.cat+'</div></div><div class="g4" style="grid-template-columns:1fr 1fr;margin-top:12px"><div><b>'+r.fm+' kg</b><div class="mut">masă grasă</div></div><div><b>'+r.lm+' kg</b><div class="mut">masă slabă</div></div></div><p class="mut" style="margin:8px 0">Masa slabă e formată din oase, ligamente, tendoane, organe interne și mușchi.</p><button class="p" onclick="bfUse()">Folosește valoarea pentru calcul</button>';
-h+='<p class="mut" style="margin:10px 0 0;font-size:12px">'+(im?"Metoda IMC e orientativă și poate greși mai ales la persoane foarte musculoase. ":"Pentru U.S. Navy măsoară relaxat, cu ruleta strânsă, nu ținând burta trasă. ")+'Categoriile sunt orientative. Cea mai exactă variantă rămâne o măsurătoare la cântar cu bioimpedanță sau la un specialist.</p></div>';return h}
-function dayLabel(){if(vd===day)return"Azi";var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);if(vd===y.toISOString().slice(0,10))return"Ieri";return new Date(vd+"T12:00:00Z").toLocaleDateString("ro-RO",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
-function shDay(n){var d=new Date(vd+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);var x=d.toISOString().slice(0,10);if(x>day){if(n>0&&vd<day)x=day;else return}vd=x;S.ed=-1;go()}
-function selDay(x){if(x>day)return;vd=x;S.ed=-1;go()}
-function dayNav(){var d=new Date(vd+"T12:00:00Z"),ws=new Date(d);ws.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);var N=["L","Ma","Mi","J","V","S","D"],c="";
-for(var i=0;i<7;i++){var x=new Date(ws);x.setUTCDate(ws.getUTCDate()+i);var iso=x.toISOString().slice(0,10),fut=iso>day,sel=iso===vd,has=(S.log[iso]||[]).length>0;
-c+='<button '+(fut?"disabled ":"")+'onclick="selDay(\''+iso+'\')" style="flex:1;min-width:0;padding:6px 0;border-radius:14px;border:'+(iso===day?"2px solid var(--ac)":"1px solid var(--bd)")+';background:'+(sel?"var(--ac)":"var(--bg)")+';color:'+(sel?"#fff":"var(--tx)")+';opacity:'+(fut?".4":"1")+'"><div style="font-size:11px;opacity:.8">'+N[i]+"</div><b>"+x.getUTCDate()+'</b><div style="height:8px;line-height:8px;font-size:8px">'+(has?"●":"&nbsp;")+"</div></button>"}
-var nx=new Date(ws);nx.setUTCDate(ws.getUTCDate()+7);
-return'<div class="card" style="padding:10px"><div class="row sp" style="margin-bottom:8px"><button onclick="shDay(-7)" aria-label="Săptămâna dinainte">‹</button><span><b style="text-transform:capitalize">'+d.toLocaleDateString("ro-RO",{month:"long",year:"numeric",timeZone:"UTC"})+"</b>"+(vd!==day?' <button class="x" onclick="selDay(\''+day+'\')">Azi</button>':"")+'</span><button onclick="shDay(7)"'+(nx.toISOString().slice(0,10)>day?" disabled":"")+' aria-label="Săptămâna următoare">›</button></div><div class="row" style="gap:5px;flex-wrap:nowrap">'+c+"</div></div>"}
-var MEALS=["Mic dejun","Prânz","Cină","Gustare"],RC=[];
-function curMeal(){if(S.meal!=null)return S.meal;var h=new Date().getHours();return h<11?0:h<15?1:h<18?3:2}
-function addE(e){if(e.m==null)e.m=curMeal();(S.log[vd]||(S.log[vd]=[])).push(e)}
-function mealChips(){var c=curMeal();return'<div class="chips">'+MEALS.map(function(m,i){return'<button class="chip'+(i===c?" on":"")+'" onclick="S.meal='+i+';go()">'+m+"</button>"}).join("")+"</div>"}
-function recents(){var out=[],seen={};S.fav.forEach(function(f){seen[f.n]=1});Object.keys(S.log).sort().reverse().some(function(d){S.log[d].slice().reverse().some(function(e){if(!seen[e.n]){seen[e.n]=1;out.push(e)}return out.length>=8});return out.length>=8});return out}
-function quick(){RC=recents();var h="";
-if(S.fav.length)h+='<div class="mut" style="margin:8px 0 4px">⭐ Favorite</div><div class="chips">'+S.fav.map(function(f,i){return'<span class="row" style="gap:0;flex-wrap:nowrap"><button class="chip" onclick="qa(\'f\','+i+')">'+esc(f.n)+" · "+Math.round(f.k)+'</button><button class="x" onclick="unfav('+i+')" aria-label="Șterge">✕</button></span>'}).join("")+"</div>";
-if(RC.length)h+='<div class="mut" style="margin:8px 0 4px">Recente</div><div class="chips">'+RC.map(function(f,i){return'<button class="chip" onclick="qa(\'r\','+i+')">'+esc(f.n)+" · "+Math.round(f.k)+"</button>"}).join("")+"</div>";
-return h}
-function qa(w,i){var e=(w==="f"?S.fav:RC)[i];if(!e)return;addE({n:e.n,k:e.k,p:e.p,c:e.c,f:e.f});save();go()}
-function unfav(i){S.fav.splice(i,1);save();go()}
-function favE(i){var e=ent()[i];if(!e||S.fav.some(function(f){return f.n===e.n}))return;S.fav.push({n:e.n,k:e.k,p:e.p,c:e.c,f:e.f});save();go()}
-function FA(){return F.concat(S.cf.map(function(x){return[x.n,x.k,x.p,x.c,x.f]}))}
-function ownFood(){return'<details style="border:0;padding:6px 0 0"><summary class="mut" style="font-weight:600">Produs propriu ('+S.cf.length+')</summary><p class="mut" style="margin:6px 0">Valorile la 100 g, de pe etichetă. Apare apoi în căutare.</p><div class="g2"><label>Nume<input id="cfn"></label><label>kcal<input id="cfk" type="number"></label><label>Proteine<input id="cfp" type="number" step="0.1"></label><label>Carbo<input id="cfc" type="number" step="0.1"></label><label>Grăsimi<input id="cfg" type="number" step="0.1"></label></div><button class="p" style="margin-top:8px" onclick="saveCf()">Salvează produsul</button>'+S.cf.map(function(x,i){return'<div class="row sp mut"><span>'+esc(x.n)+" · "+Math.round(x.k)+' kcal</span><button class="x" onclick="delCf('+i+')">✕</button></div>'}).join("")+"</details>"}
-function saveCf(){var n=($("#cfn").value||"").trim(),k=+$("#cfk").value;if(!n||!k)return;S.cf.push({n:n,k:k,p:+$("#cfp").value||0,c:+$("#cfc").value||0,f:+$("#cfg").value||0});save();go()}
-function delCf(i){S.cf.splice(i,1);save();go()}
-function eaten(){var A=ent(),h='<div class="card"><h2>Mâncat · '+dayLabel()+"</h2>";if(!A.length)return h+'<span class="mut">Nimic adăugat încă.</span></div>';
-MEALS.map(function(m,i){return[m,i]}).concat([["Altele",-1]]).forEach(function(g){var idx=[],kc=0;A.forEach(function(e,i){if((e.m==null?-1:e.m)===g[1]){idx.push(i);kc+=e.k}});if(!idx.length)return;
-h+='<div class="row sp" style="margin:10px 0 2px"><b>'+g[0]+'</b><span class="mut">'+Math.round(kc)+" kcal</span></div>"+idx.map(function(i){var e=A[i],gm=/(\d+) g$/.exec(e.n);
-if(S.ed===i)return'<div class="row" style="padding:4px 0"><span style="flex:1">'+esc(e.n.replace(/ \d+ g$/,""))+'</span><input id="ev" type="number" value="'+(gm?gm[1]:Math.round(e.k))+'" style="width:80px"><span class="mut">'+(gm?"g":"kcal")+'</span><button class="p" onclick="edE('+i+')">OK</button></div>';
-return'<div class="row sp" style="padding:3px 0"><span>'+esc(e.n)+'</span><span class="mut">'+Math.round(e.k)+' kcal <button class="x" onclick="S.ed='+i+';go()" aria-label="Modifică">✎</button><button class="x" onclick="favE('+i+')" aria-label="Favorit">⭐</button><button class="x" onclick="del('+i+')" aria-label="Șterge">✕</button></span></div>'}).join("")});
-return h+"</div>"}
-function edE(i){var e=ent()[i],v=+$("#ev").value;if(!e||!v||v<=0)return;var gm=/(\d+) g$/.exec(e.n),q=gm?v/+gm[1]:v/e.k;e.k*=q;e.p*=q;e.c*=q;e.f*=q;if(gm)e.n=e.n.replace(/\d+ g$/,Math.round(v)+" g");S.ed=-1;save();go()}
-var TH={mov:["Mov",["#6d4aff","#ff7a2f"]],verde:["Verde",["#16a34a","#0d9488"],["#16a34a","#e3f6ea"],["#34d399","#12332a"]],albastru:["Albastru",["#2563eb","#06b6d4"],["#2563eb","#e4edff"],["#60a5fa","#152a4d"]],roz:["Roz",["#db2777","#f59e0b"],["#db2777","#fde7f1"],["#f472b6","#3b1730"]],portocaliu:["Portocaliu",["#ea580c","#dc2626"],["#ea580c","#ffeadb"],["#fb923c","#3a2113"]],noapte:["Noapte",["#0b0b10","#0e7490"],null,["#22d3ee","#0b2a30"]]};
-function isDark(){var d=document.documentElement.getAttribute("data-theme");return d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
-function applyTheme(){var r=document.documentElement,k=TH[S.th]?S.th:"mov",t=TH[k],st=r.style;
-if(S.md==="light"||S.md==="dark")r.setAttribute("data-theme",S.md);else r.removeAttribute("data-theme");
-if(k==="noapte")r.setAttribute("data-theme","dark");
-["--g1","--g2","--ac","--ac2","--bg","--card","--bd","--tx","--mut"].forEach(function(v){st.removeProperty(v)});
-if(k!=="mov"){st.setProperty("--g1",t[1][0]);st.setProperty("--g2",t[1][1]);var a=isDark()?t[3]:t[2];st.setProperty("--ac",a[0]);st.setProperty("--ac2",a[1]);
-if(k==="noapte"){st.setProperty("--bg","#000");st.setProperty("--card","#0e0e12");st.setProperty("--bd","#23232b");st.setProperty("--tx","#f2f2f5");st.setProperty("--mut","#9a9aa8")}}
-var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",k==="mov"?"#6d4aff":t[1][0])}
-function setTh(k){S.th=k;if(k==="noapte"&&S.md==="light")S.md="auto";save();applyTheme();go()}
-function setMd(m){S.md=m;if(m==="light"&&S.th==="noapte")S.th="mov";save();applyTheme();go()}
-function themeCard(){var k=TH[S.th]?S.th:"mov";return'<div class="card"><h2>Aspect</h2><div class="row" style="gap:12px;margin:4px 0">'+Object.keys(TH).map(function(x){var t=TH[x];return'<button aria-label="'+t[0]+'" onclick="setTh(\''+x+'\')" style="width:44px;height:44px;border-radius:50%;padding:0;border:0;background:linear-gradient(135deg,'+t[1][0]+","+t[1][1]+');outline:3px solid '+(x===k?"var(--tx)":"transparent")+';outline-offset:2px"></button>'}).join("")+'</div><p class="mut" style="margin:8px 0">Tema: '+TH[k][0]+'</p><div class="chips">'+[["auto","Automat"],["light","Luminos"],["dark","Întunecat"]].map(function(m){return'<button class="chip'+((S.md||"auto")===m[0]?" on":"")+'" onclick="setMd(\''+m[0]+'\')">'+m[1]+"</button>"}).join("")+"</div></div>"}
-function viewCard(){return'<div class="card"><h2>Ecranul principal</h2><div class="row sp"><span>Sugestii „Ce poți mânca încă”</span><button class="chip'+(S.sg?" on":"")+'" onclick="S.sg=S.sg?0:1;save();go()">'+(S.sg?"Pornit":"Oprit")+'</button></div></div>'}
-function sug(){if(!S.sg||vd!==day)return"";var g=goal(),t=sum(),rem=g.k-t.k,rp=g.p-t.p;if(rem<180)return"";
-var L=R.filter(function(r){return r.k<=rem+30&&r.k>=Math.min(180,rem*.35)}).map(function(r){return[Math.abs(r.p-Math.min(Math.max(rp,0),45))*3+Math.abs(r.k-Math.min(rem,650))*.1,r]}).sort(function(a,b){return a[0]-b[0]}).slice(0,4);if(!L.length)return"";
-return'<div class="card"><h2>Ce poți mânca încă</h2><p class="mut" style="margin:0 0 6px">Mai ai '+Math.round(rem)+" kcal"+(rp>5?" și "+Math.round(rp)+" g proteine":"")+".</p>"+L.map(function(x){var r=x[1];return'<div class="row sp" style="padding:4px 0"><span>'+r.n+'<div class="mut">'+r.k+" kcal · "+r.p+' g proteine</div></span><button class="p" onclick="addR('+R.indexOf(r)+')">Adaugă</button></div>'}).join("")+"</div>"}
-var PCTL=null;
-function aiView(){var p=S.pp||(S.pp={veg:0,bud:0,prot:0}),g=goal(),h='<div class="card"><h2>Plan de masă AI ✨</h2><p class="mut" style="margin:0 0 8px">Alege rețete din aplicație pentru ținta ta: '+g.k+" kcal și "+g.p+' g proteine.</p><div class="chips">'+[["veg","Vegetarian"],["bud","Buget mic"],["prot","Mai multe proteine"]].map(function(c){return'<button class="chip'+(p[c[0]]?" on":"")+'" onclick="S.pp.'+c[0]+"=S.pp."+c[0]+'?0:1;go()">'+c[1]+"</button>"}).join("")+"</div>";
-if(S.pb)h+='<p class="mut" style="margin:10px 0 0">Gândesc planul… poate dura până la un minut.</p><button style="margin-top:8px" onclick="PCTL&&PCTL.abort()">Oprește</button>';else h+='<button class="p" style="width:100%;margin-top:10px" onclick="genPlan()">'+(S.plan?"Alt plan":"Generează planul")+"</button>";
-if(S.pm)h+='<p class="mut" style="margin:10px 0 0">'+esc(S.pm)+"</p>";
-return h+"</div>"+(S.plan?aiPlanCard():"")}
-function aiPlanCard(){var P=S.plan,g=goal(),t={k:0,p:0},h='<div class="card"><h2>Planul tău</h2>';
-P.items.forEach(function(it){var r=R[it.i],x=it.x;t.k+=r.k*x;t.p+=r.p*x;h+='<div class="row sp" style="padding:6px 0;border-top:1px solid var(--bd)"><span><span class="mut">'+it.m+"</span><div><b>"+esc(r.n)+"</b>"+(x!==1?" × "+x:"")+'</div></span><span class="mut" style="text-align:right">'+Math.round(r.k*x)+" kcal<br>"+Math.round(r.p*x)+" g prot.</span></div>"});
-h+='<p style="margin:10px 0 2px">Total: <b>'+Math.round(t.k)+" kcal</b> din "+g.k+" · "+Math.round(t.p)+" g proteine din "+g.p+"</p>";if(Math.abs(t.k-g.k)/g.k>.1)h+='<p style="margin:4px 0;color:var(--or)">Totalul e departe de țintă. Apasă „Alt plan”.</p>';
-if(P.note)h+='<p class="mut" style="margin:4px 0">'+esc(P.note)+"</p>";
-return h+'<div class="row" style="margin-top:10px"><button class="p" onclick="planAdd()">Adaugă în azi</button><button onclick="planList()">În lista de cumpărături</button></div><p class="mut" style="margin:8px 0 0;font-size:12px">Plan generat cu AI din rețetele tale. Caloriile sunt calculate de aplicație. Nu înlocuiește sfatul unui specialist.</p></div>'}
-function planAdd(){S.plan.items.forEach(function(it){var r=R[it.i],x=it.x,mi=MEALS.indexOf(it.m);addE({n:r.n+(x!==1?" ×"+x:""),k:r.k*x,p:r.p*x,c:r.c*x,f:r.f*x,m:mi<0?3:mi})});save();S.tab="azi";go();scrollTo(0,0)}
-function planList(){S.plan.items.forEach(function(it){S.sl[it.i]=(S.sl[it.i]||0)+Math.max(1,Math.round(it.x))});save();S.rm="lst";go()}
-async function genPlan(){var sample=null;try{sample=await claude.use("sample")}catch(e){}
-if(!sample){S.pm="AI-ul nu e disponibil aici. Merge doar în pagina din claude.ai.";go();return}
-var p=S.pp||{},g=goal(),L=R.map(function(r,i){return{i:i,r:r}}).filter(function(o){return(!p.veg||o.r.v)&&(!p.bud||o.r.l<=8)});
-if(L.length<8){S.pm="Prea puține rețete cu aceste filtre.";go();return}
-var cat=L.map(function(o){return o.i+"|"+o.r.n+"|"+o.r.t+"|"+o.r.k+" kcal|"+o.r.p+" g prot|"+o.r.l+" lei"}).join("\n");
-var pr='Ești nutriționist. Alcătuiește un plan de mâncare pentru O zi, alegând DOAR rețete din lista de mai jos, după număr. Ținta zilei: '+g.k+" kcal și cel puțin "+g.p+' g proteine. Alege exact 4 mese: Mic dejun, Prânz, Cină, Gustare (o rețetă pe masă; la Gustare poți alege și un Desert). Poți mări sau micșora o porție cu x din {0.5, 0.75, 1, 1.25, 1.5, 2}. Suma caloriilor (kcal rețetă × x) trebuie să fie între '+Math.round(.95*g.k)+" și "+Math.round(1.05*g.k)+". "+(p.prot?"Preferă rețete bogate în proteine. ":"")+'Variază ingredientele. Rețete (număr|nume|categorie|calorii|proteine|preț):\n'+cat+'\n\nRăspunde DOAR cu JSON de forma: {"mese":[{"masa":"Mic dejun","i":0,"x":1}],"nota":"o frază scurtă în română"}';
-S.pb=1;S.pm="";PCTL=new AbortController();go();
-try{var d=await sample.json(pr,{modelTier:"default",cache:false,signal:PCTL.signal}),ok={},it=[];
-(d&&d.mese||[]).forEach(function(m){var i=+m.i;if(!Number.isInteger(i)||ok[i]||!L.some(function(o){return o.i===i}))return;ok[i]=1;var x=Math.min(2,Math.max(.5,Math.round((+m.x||1)*4)/4));it.push({i:i,x:x,m:MEALS.indexOf(m.masa)>=0?m.masa:(R[i].t==="Desert"?"Gustare":R[i].t)})});
-if(it.length<3)throw{code:"bad"};S.plan={items:it,note:String(d.nota||"").slice(0,200)}}
-catch(e){S.pm=e&&e.code==="not_granted"?"Ai refuzat accesul la AI. Fără el nu pot genera planul.":e&&e.code==="rate_limited"?"Prea multe cereri. Încearcă mai târziu.":"Nu am putut genera planul. Încearcă din nou."}
-S.pb=0;PCTL=null;go()}
-var AC=null;
-function beep(){try{if(AC){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(function(){o.stop()},400)}}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
-function fmtT(ms){var l=Math.max(0,Math.ceil(ms/1000));return Math.floor(l/60)+":"+("0"+l%60).slice(-2)}
-function tick(){if(!S.tm)return;var left=S.tm-Date.now();if(left<=0){S.tm=0;beep();if(S.tab==="ant"&&S.at==="log")go();return}var e=$("#tmr");if(e)e.textContent=fmtT(left)}
-function lastSets(n){for(var i=S.wl.length-1;i>=0;i--){var e=S.wl[i].ex.filter(function(x){return x.n===n})[0];if(e&&e.sets.length)return e.sets}return null}
-function newEx(n){var ls=lastSets(n),sets=[];for(var i=0;i<3;i++){var l=ls&&(ls[i]||ls[ls.length-1]);sets.push({w:l?l.w:"",r:l?l.r:"",d:0})}return{n:n,sets:sets}}
-function exNames(){var o={};Object.keys(EX).forEach(function(m){EX[m].split(",").forEach(function(x){o[x]=1})});S.wl.forEach(function(w){w.ex.forEach(function(e){o[e.n]=1})});return Object.keys(o)}
-function wkStart(){var P=W[S.wpi]||W[0],D=P[2][S.wdi]||P[2][0],nm=D[1].split(", ").map(function(x){return x.replace(/\s+\d+x\d+$/,"").trim()}).filter(Boolean).slice(0,10);S.wk={t:Date.now(),n:P[0]+" · "+D[0].split(":")[0],ex:nm.map(newEx)};S.tm=0;S.pm2="";save();go()}
-function wkFree(){S.wk={t:Date.now(),n:"Antrenament liber",ex:[]};S.tm=0;S.pm2="";save();go()}
-function setV(i,j,k,v){S.wk.ex[i].sets[j][k]=v===""?"":+v;save()}
-function tg(i,j){var s=S.wk.ex[i].sets[j];s.d=s.d?0:1;if(s.d){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}S.tm=Date.now()+S.rt*1000}save();go()}
-function addSet(i){var ex=S.wk.ex[i],l=ex.sets[ex.sets.length-1]||{};ex.sets.push({w:l.w||"",r:l.r||"",d:0});save();go()}
-function rmSet(i,j){S.wk.ex[i].sets.splice(j,1);save();go()}
-function rmEx(i){S.wk.ex.splice(i,1);save();go()}
-function addEx(){var v=($("#xe").value||"").trim();if(!v)return;S.wk.ex.push(newEx(v));save();go()}
-function setRt(v){S.rt=v;save();go()}
-function wkCancel(){S.wk=null;S.tm=0;save();go()}
-function wkFin(){var ex=S.wk.ex.map(function(e){return{n:e.n,sets:e.sets.filter(function(s){return s.d&&+s.r>0}).map(function(s){return{w:+s.w||0,r:+s.r}})}}).filter(function(e){return e.sets.length});
-if(!ex.length){S.pm2="Bifează cel puțin o serie (✓), cu repetări, ca să salvezi antrenamentul.";go();return}
-S.wl.push({d:day,n:S.wk.n,dur:Math.max(1,Math.round((Date.now()-S.wk.t)/60000)),ex:ex});S.wk=null;S.tm=0;S.pm2="";save();go()}
-function delLog(i){S.wl.splice(i,1);save();go()}
-function logView(){return S.wk?wkView():logHome()}
-function wkView(){var k=S.wk,h='<div class="card"><div class="row sp"><h2 style="margin:0">'+esc(k.n)+'</h2><button class="x" onclick="wkCancel()">Renunță</button></div><div class="row" style="margin-top:8px"><span class="mut">Pauză:</span>'+[60,90,120,180].map(function(v){return'<button class="chip'+(S.rt===v?" on":"")+'" onclick="setRt('+v+')">'+v+" s</button>"}).join("")+"</div>"+(S.tm?'<div style="text-align:center;margin-top:10px"><div class="mut">Pauză</div><div id="tmr" style="font-size:34px;font-weight:700">'+fmtT(S.tm-Date.now())+'</div><div class="row" style="justify-content:center"><button onclick="S.tm+=30000;go()">+30 s</button><button onclick="S.tm=0;go()">Sari peste</button></div></div>':"")+"</div>";
-k.ex.forEach(function(e,i){var ls=lastSets(e.n);h+='<div class="card"><div class="row sp"><h2 style="margin:0">'+esc(e.n)+'</h2><button class="x" onclick="rmEx('+i+')" aria-label="Elimină">✕</button></div>'+(ls?'<p class="mut" style="margin:4px 0 8px;font-size:12px">Ultima dată: '+ls.map(function(s){return s.w+"×"+s.r}).join(", ")+"</p>":"")+e.sets.map(function(s,j){return'<div class="row" style="gap:6px;flex-wrap:nowrap;margin:4px 0"><span class="mut" style="width:20px">'+(j+1)+'</span><input type="number" inputmode="decimal" step="0.5" placeholder="kg" value="'+s.w+'" oninput="setV('+i+","+j+',\'w\',this.value)" style="flex:1;min-width:0"><input type="number" inputmode="numeric" placeholder="rep" value="'+s.r+'" oninput="setV('+i+","+j+',\'r\',this.value)" style="flex:1;min-width:0"><button class="chip'+(s.d?" on":"")+'" onclick="tg('+i+","+j+')" aria-label="Gata">✓</button><button class="x" onclick="rmSet('+i+","+j+')" aria-label="Șterge seria">✕</button></div>'}).join("")+'<button style="margin-top:6px" onclick="addSet('+i+')">+ Set</button></div>'});
-h+='<div class="card"><div class="row"><input id="xe" list="xl" placeholder="Adaugă exercițiu" style="flex:1;min-width:140px"><datalist id="xl">'+exNames().map(function(n){return"<option>"+esc(n)+"</option>"}).join("")+'</datalist><button onclick="addEx()">+</button></div></div>';
-if(S.pm2)h+='<p class="mut" style="padding:0 6px">'+esc(S.pm2)+"</p>";
-return h+'<button class="p" style="width:100%;margin:6px 0" onclick="wkFin()">Termină antrenamentul</button>'}
-function weekCount(){var d=new Date(day+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);var m=d.toISOString().slice(0,10);return S.wl.filter(function(w){return w.d>=m}).length}
-function logHome(){var wp=W[S.wpi]||W[0],n=weekCount(),h='<div class="card"><h2>Începe antrenamentul</h2><label>Program<select onchange="S.wpi=+this.value;S.wdi=0;go()">'+W.map(function(p,i){return'<option value="'+i+'"'+(i===S.wpi?" selected":"")+">"+p[0]+"</option>"}).join("")+'</select></label><label style="margin-top:8px">Ziua<select onchange="S.wdi=+this.value;go()">'+wp[2].map(function(d,i){return'<option value="'+i+'"'+(i===S.wdi?" selected":"")+">"+d[0]+"</option>"}).join("")+'</select></label><div class="row" style="margin-top:12px"><button class="p" style="flex:1" onclick="wkStart()">Începe</button><button onclick="wkFree()">Antrenament liber</button></div></div><div class="card row sp"><span>Săptămâna aceasta</span><b>'+n+(n===1?" antrenament":" antrenamente")+"</b></div>";
-return h+progCard()+histCard()}
-function progCard(){var names={};S.wl.forEach(function(w){w.ex.forEach(function(e){names[e.n]=1})});var L=Object.keys(names);if(!L.length)return"";var pe=names[S.pe]?S.pe:S.wl[S.wl.length-1].ex[0].n,P=[];
-S.wl.forEach(function(w){var e=w.ex.filter(function(x){return x.n===pe})[0];if(e){var b=0,t=null;e.sets.forEach(function(s){var v=s.w*(1+s.r/30);if(v>b){b=v;t=s}});P.push({d:w.d,v:b,t:t})}});
-var h='<div class="card"><h2>Progres</h2><select onchange="S.pe=this.value;go()" style="width:100%">'+L.map(function(n){return'<option value="'+esc(n)+'"'+(n===pe?" selected":"")+">"+esc(n)+"</option>"}).join("")+"</select>",R1=P.slice().sort(function(a,b){return b.v-a.v})[0];
-var Q=P.slice(-12);if(Q.length>=2){var vs=Q.map(function(x){return x.v}),mn=Math.min.apply(0,vs),mx=Math.max.apply(0,vs),rg=(mx-mn)||1,n=Q.length,pt=Q.map(function(x,i){return[30+i*(280/(n-1)),15+(mx-x.v)/rg*100]});
-h+='<svg viewBox="0 0 320 150" style="width:100%;margin-top:8px"><line x1="30" y1="15" x2="310" y2="15" stroke="var(--bd)"/><line x1="30" y1="115" x2="310" y2="115" stroke="var(--bd)"/><polyline fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" points="'+pt.map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>'+pt.map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--ac)"/>'}).join("")+'<text x="2" y="19" font-size="10" fill="var(--mut)">'+Math.round(mx)+'</text><text x="2" y="119" font-size="10" fill="var(--mut)">'+Math.round(mn)+'</text><text x="30" y="140" font-size="10" fill="var(--mut)">'+Q[0].d.slice(5)+'</text><text x="310" y="140" text-anchor="end" font-size="10" fill="var(--mut)">'+Q[n-1].d.slice(5)+"</text></svg>"}
-return h+'<p class="mut" style="margin:6px 0 0">Cel mai bun: '+R1.t.w+" kg × "+R1.t.r+" (≈ "+Math.round(R1.v)+" kg la o repetare, estimare). Grafic: forța estimată pe antrenament.</p></div>"}
-function histCard(){if(!S.wl.length)return'<div class="card"><h2>Istoric</h2><span class="mut">Niciun antrenament salvat încă.</span></div>';var h='<div class="card"><h2>Istoric</h2>';
-S.wl.map(function(w,i){return[w,i]}).slice(-10).reverse().forEach(function(x){var w=x[0],i=x[1],sets=0,vol=0;w.ex.forEach(function(e){e.sets.forEach(function(s){sets++;vol+=s.w*s.r})});
-h+="<details><summary>"+new Date(w.d+"T12:00:00Z").toLocaleDateString("ro-RO",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" · "+esc(w.n)+'</summary><p class="mut" style="margin:4px 0">'+w.dur+" min · "+sets+" serii · "+Math.round(vol).toLocaleString("ro-RO")+" kg ridicați</p>"+w.ex.map(function(e){return'<div class="row sp mut" style="font-size:13px"><span>'+esc(e.n)+"</span><span>"+e.sets.map(function(s){return s.w+"×"+s.r}).join(", ")+"</span></div>"}).join("")+'<button class="x" style="margin-top:6px" onclick="delLog('+i+')">Șterge antrenamentul</button></details>'});
-return h+"</div>"}
-function nz(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
-function fmsg(t){S.fm=t;S.fq=$("#fs")?$("#fs").value:"";S.fgv=$("#fg")?$("#fg").value:"";go()}
-function addF(){var raw=$("#fs").value,q=nz(raw),g=+$("#fg").value;if(!q)return fmsg("Scrie numele alimentului.");if(!(g>0))return fmsg("Scrie câte grame ai mâncat.");
-var A=FA(),f=A.filter(function(x){return nz(x[0])===q})[0];
-if(!f){var st=A.filter(function(x){return nz(x[0]).indexOf(q)===0}),pa=A.filter(function(x){return nz(x[0]).indexOf(q)>=0}),c=st.length?st:pa;if(c.length===1)f=c[0];else if(c.length)return fmsg("Mai multe variante, alege din listă: "+c.slice(0,5).map(function(x){return x[0]}).join(", ")+".")}
-if(!f)return fmsg("Nu am găsit „"+raw+"”. Folosește „Adaugă manual” sau „Produs propriu” mai jos.");
-var m=g/100;addE({n:f[0]+" "+g+" g",k:f[1]*m,p:f[2]*m,c:f[3]*m,f:f[4]*m});S.fm="";S.fq="";S.fgv="";save();go()}
-function manualFood(){return'<details style="border:0;padding:6px 0 0"><summary class="mut" style="font-weight:600">Adaugă manual (kcal direct)</summary><p class="mut" style="margin:6px 0">Pentru ce ai mâncat și nu găsești în listă. Scrie valorile pentru toată porția.</p><div class="g2"><label>Nume<input id="mfn" placeholder="ex: tort"></label><label>kcal<input id="mfk" type="number" inputmode="decimal"></label><label>Proteine (g)<input id="mfp" type="number" step="0.1"></label><label>Carbo (g)<input id="mfc" type="number" step="0.1"></label><label>Grăsimi (g)<input id="mfg" type="number" step="0.1"></label></div><button class="p" style="margin-top:8px" onclick="addM()">Adaugă</button></details>'}
-function addM(){var n=($("#mfn").value||"").trim()||"Mâncare",k=+$("#mfk").value;if(!(k>0))return fmsg("Scrie caloriile (kcal) pentru manual.");addE({n:n,k:k,p:+$("#mfp").value||0,c:+$("#mfc").value||0,f:+$("#mfg").value||0});S.fm="";S.fq="";S.fgv="";save();go()}
-function del(i){ent().splice(i,1);S.ed=-1;save();go()}
-function addScan(){addE({n:$("#sn").value||"Mâncare",k:+$("#sk").value||0,p:+$("#sp").value||0,c:+$("#sc").value||0,f:+$("#sg").value||0});S.scan=null;save();go()}
-function num(x){return Math.round(+x)||0}
-var PROMPT='Ești nutriționist. Vezi mâncarea din poză și estimează întreaga porție vizibilă. Răspunde DOAR cu JSON, fără alt text: {"nume":"nume scurt în română, cu gramaj estimat","kcal":număr,"p":număr,"c":număr,"g":număr} unde p, c, g sunt grame de proteine, carbohidrați, grăsimi. Dacă poza nu conține mâncare, folosește kcal 0.';
-var MODEL="claude-sonnet-5-5";
-function b64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=no;r.readAsDataURL(blob)})}
-async function apiScan(blob){var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":S.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens:400,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:await b64(blob)}},{type:"text",text:PROMPT}]}]})});
-if(!r.ok){var er=new Error("api");er.status=r.status;throw er}var d=await r.json();return d.content.map(function(x){return x.text||""}).join("")}
-function doScan(file){S.tab="azi";S.busy=1;S.msg="";S.scan=null;go();
-(async function(){try{var sample=null;try{sample=await claude.use("sample")}catch(e){}
-if(!sample&&!S.key){S.msg="Pentru scanare în afara claude.ai pune o cheie API în Profil. Poți adăuga și manual.";return}
-var bmp=await createImageBitmap(file),r=Math.min(1,800/Math.max(bmp.width,bmp.height)),cv=document.createElement("canvas");cv.width=bmp.width*r;cv.height=bmp.height*r;cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
-var blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",.8)});
-var txt=sample?(await sample(PROMPT,{images:[blob],modelTier:"quick"})).text:await apiScan(blob);
-var j=JSON.parse(txt.replace(/```json|```/g,"").trim());if(!num(j.kcal)){S.msg="Nu am găsit mâncare în poză. Încearcă din nou.";return}
-S.scan={n:String(j.nume||"Mâncare"),k:num(j.kcal),p:num(j.p),c:num(j.c),f:num(j.g)}}catch(e){S.msg=e&&e.status===401?"Cheia API nu e validă. Verific-o în Profil.":e&&e.status===429?"Prea multe cereri sau limită depășită. Încearcă mai târziu.":e&&e.code==="not_granted"?"Ai refuzat accesul pentru scanare.":"Scanarea nu a mers. Încearcă din nou sau adaugă manual."}finally{S.busy=0;go()}})()}
-function ant(){var h='<div class="chips"><button class="chip'+(S.at==="log"?" on":"")+'" onclick="S.at=\'log\';go()">📓 Jurnal</button><button class="chip'+(S.at==="prog"?" on":"")+'" onclick="S.at=\'prog\';go()">Programe ('+W.length+')</button><button class="chip'+(S.at==="ex"?" on":"")+'" onclick="S.at=\'ex\';go()">Exerciții pe mușchi</button></div>';if(S.at==="log")return h+logView();
-if(S.at==="prog")return h+W.map(function(s){return'<div class="card"><div class="row sp"><h2 style="margin:0">'+s[0]+'</h2><span class="tag">'+s[1]+"</span></div>"+s[2].map(function(d){return"<details><summary>"+d[0]+"</summary><ul><li>"+d[1].split(", ").join("</li><li>")+"</li></ul></details>"}).join("")+"</div>"}).join("")+'<p class="mut">Tip: 3-4 serii de 8-12 repetări, pauză 60-90 s. Crești greutatea treptat.</p>';
-return h+Object.keys(EX).map(function(m){return'<div class="card"><h2>'+m+'</h2><div class="row">'+EX[m].split(",").map(function(e){return'<span class="tag" style="font-weight:600;padding:5px 10px">'+e+"</span>"}).join("")+"</div></div>"}).join("")}
-function ret0(){var cats=["toate","Buget","Proteice","Vegetarian","Mic dejun","Prânz","Cină","Gustare","Desert"],L=R.filter(function(r){var c=S.cat;return(c==="toate"||(c==="Buget"&&r.l<=8)||(c==="Proteice"&&r.p>=30)||(c==="Vegetarian"&&r.v)||r.t===c)&&(!S.q||(r.n+r.d).toLowerCase().indexOf(S.q)>=0)});
-return'<div class="card"><input id="rq" placeholder="Caută rețetă sau ingredient" value="'+esc(S.q)+'" style="width:100%" oninput="S.q=this.value.toLowerCase();rl()"><div class="chips">'+cats.map(function(c){return'<button class="chip'+(S.cat===c?" on":"")+'" onclick="S.cat=\''+c+'\';go()">'+(c==="Buget"?"Buget (sub 8 lei)":c)+"</button>"}).join("")+'</div></div><div id="rl">'+rlist(L)+"</div>"}
-function rlist(L){return L.length?L.map(function(r){return'<div class="card"><div class="row sp"><h2 style="margin:0">'+r.n+'</h2><span class="tag">~'+r.l+' lei · '+r.t+'</span></div><p class="mut" style="margin:6px 0">'+r.d+'</p>'+(r.h?'<details><summary class="mut" style="font-weight:600">Cum se face</summary><p class="mut" style="margin:6px 0 0">'+r.h+'</p></details>':"")+'<div class="g4"><div><b>'+r.k+'</b><div class="mut">kcal</div></div><div><b>'+r.p+'</b><div class="mut">proteine</div></div><div><b>'+r.c+'</b><div class="mut">carbo</div></div><div><b>'+r.f+'</b><div class="mut">grăsimi</div></div></div><button class="p" style="margin-top:10px" onclick="addR('+R.indexOf(r)+')">Adaugă în azi</button><button style="margin-top:10px;margin-left:6px" onclick="toL('+R.indexOf(r)+')">+ Listă</button></div>'}).join(""):'<p class="mut">Nicio rețetă găsită.</p>'}
-function rl(){var q=S.q,c=S.cat;$("#rl").innerHTML=rlist(R.filter(function(r){return(c==="toate"||(c==="Buget"&&r.l<=8)||(c==="Proteice"&&r.p>=30)||(c==="Vegetarian"&&r.v)||r.t===c)&&(!q||(r.n+r.d).toLowerCase().indexOf(q)>=0)}))}
-function addR(i){var r=R[i];addE({n:r.n,k:r.k,p:r.p,c:r.c,f:r.f});save();S.tab="azi";go();scrollTo(0,0)}
-function prof0(){var p=S.p;function o(v,t,c){return'<option value="'+v+'"'+(String(c)===String(v)?" selected":"")+">"+t+"</option>"}
-return'<div class="card"><h2>Profil</h2><div class="g2"><label>Sex<select id="ps">'+o("m","Bărbat",p.sex)+o("f","Femeie",p.sex)+'</select></label><label>Vârstă<input id="pa" type="number" value="'+p.age+'"></label><label>Înălțime (cm)<input id="pH" type="number" value="'+p.h+'"></label><label>Greutate (kg)<input id="pw" type="number" step="0.1" value="'+p.w+'"></label></div><label style="margin-top:10px">Grăsime corporală % (opțional, face calculul mai exact)<input id="pf" type="number" step="0.1" placeholder="ex: 20" value="'+(p.bf||"")+'"></label>'+actFields("p")+'<button class="p" style="margin-top:12px;width:100%" onclick="sp()">Salvează și calculează</button></div>'+planCard()}
-function prof(){return prof0()+bfCard()+calibCard()+wtCard()+themeCard()+viewCard()+dataCard()+(PHOTO?keyCard():"")+aboutCard()}
-function addW(){var v=+$("#wi").value;if(!v)return;var a=S.wt.filter(function(x){return x.d===day})[0];if(a)a.w=v;else S.wt.push({d:day,w:v});S.p.w=v;save();go()}
-function delW(i){S.wt.splice(i,1);save();go()}
-function wtCard(){var a=S.wt,L=a.slice(-30),h='<div class="card"><h2>Greutate corporală</h2><div class="row"><input id="wi" type="number" step="0.1" placeholder="kg" style="width:100px"><button class="p" onclick="addW()">Adaugă azi</button></div>';
-if(L.length<2)h+='<p class="mut">Adaugă cel puțin 2 măsurători ca să apară graficul.</p>';else{var ws=L.map(function(x){return x.w}),mn=Math.min.apply(0,ws),mx=Math.max.apply(0,ws),rg=(mx-mn)||1,n=L.length,pt=L.map(function(x,i){return[30+i*(280/(n-1)),15+(mx-x.w)/rg*100]}),d=a[a.length-1].w-a[0].w;
-h+='<svg viewBox="0 0 320 150" style="width:100%;margin-top:8px"><line x1="30" y1="15" x2="310" y2="15" stroke="var(--bd)"/><line x1="30" y1="115" x2="310" y2="115" stroke="var(--bd)"/><polyline fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" points="'+pt.map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>'+pt.map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--ac)"/>'}).join("")+'<text x="2" y="19" font-size="10" fill="var(--mut)">'+mx+'</text><text x="2" y="119" font-size="10" fill="var(--mut)">'+mn+'</text><text x="30" y="140" font-size="10" fill="var(--mut)">'+L[0].d.slice(5)+'</text><text x="310" y="140" text-anchor="end" font-size="10" fill="var(--mut)">'+L[n-1].d.slice(5)+'</text></svg><p class="mut" style="margin:4px 0 0">De la prima măsurătoare: '+(d>0?"+":"")+d.toFixed(1)+" kg</p>"}
-h+=a.slice(-5).reverse().map(function(x){var i=a.indexOf(x);return'<div class="row sp mut"><span>'+x.d+" · "+x.w+' kg</span><button class="x" onclick="delW('+i+')">✕</button></div>'}).join("");return h+"</div>"}
-function saveKey(c){var k=c?"":($("#ak").value||"").trim();S.key=k;try{localStorage.setItem("fitplan_key",k)}catch(e){}go()}
-function keyCard(){return'<div class="card"><h2>Scanare cu API</h2><p class="mut" style="margin:0 0 8px">Pentru scanare în afara claude.ai (de exemplu pe GitHub Pages). Cheia rămâne doar în acest browser. Pune o limită de cheltuieli pe cheie în console.anthropic.com.</p><input id="ak" type="password" placeholder="sk-ant-..." value="'+esc(S.key)+'" style="width:100%"><div class="row" style="margin-top:8px"><button class="p" onclick="saveKey(0)">Salvează cheia</button><button onclick="saveKey(1)">Șterge</button></div></div>'}
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
-var RO=[[-0.75,"Slăbit rapid","−0,75 kg/săpt"],[-0.5,"Slăbit moderat","−0,5 kg/săpt"],[-0.25,"Slăbit lent","−0,25 kg/săpt"],[0,"Menținere","greutate stabilă"],[0.25,"Masă lentă","+0,25 kg/săpt"],[0.5,"Masă","+0,5 kg/săpt"]];
-function rtiles(fn){var p=S.p,r=rateOf(p);return'<div class="g4" style="grid-template-columns:repeat(3,1fr)">'+RO.map(function(o){var on=Math.abs(r-o[0])<.001;return'<div onclick="'+fn+'('+o[0]+')" style="cursor:pointer;outline:2px solid '+(on?"var(--ac)":"transparent")+'"><div class="mut">'+o[1]+'</div><b>'+kcalFor(p,o[0])+'</b><div class="mut">kcal · '+o[2]+'</div></div>'}).join("")+"</div>"}
-function setRate(v){S.p.rate=v;S.p.ok=1;save();go()}
-function planCard(){var p=S.p,g=goal(),fl=p.sex==="m"?1500:1200;
-return'<div class="card"><h2>Câte kcal să consumi</h2><p class="mut" style="margin:0 0 8px">Consumi zilnic circa <b>'+g.td+' kcal</b> (metabolism de bază '+g.b+', formula '+g.m+(p.useCal?", calibrat după datele tale":"")+').'+(p.am==="det"&&!p.useCal?" Bază "+Math.round(bmrOf(p).v*1.2)+" + pași "+actKcal(p).s+" + antrenamente "+actKcal(p).t+".":"")+' Alege ritmul:</p>'+rtiles("setRate")+'<p style="margin:10px 0 4px">Țintă zilnică: <b>'+g.k+' kcal</b></p><p class="mut" style="margin:0">'+g.p+' g proteine · '+g.c+' g carbo · '+g.f+' g grăsimi</p><p class="mut" style="margin:8px 0 0;font-size:12px">Pentru siguranță, ținta nu coboară sub '+fl+' kcal și nici sub 70% din consumul tău. Estimarea poate diferi de realitate cu până la ~10% sau mai mult, de la om la om. Calibrarea de mai jos o corectează după datele tale.</p></div>'}
-function sp(){pRead();S.p.ok=1;save();go()}
-var T=[["azi","🏠","Azi",azi],["ant","🏋️","Antrenament",ant],["fab"],["ret","🍽️","Rețete",ret],["prof","👤","Profil",prof]];
-function go(){if(S.tab!=="azi")S.cam=0;if(!S.cam)stopCam();if(!S.p.ok){ob();return}$("#nav").style.display="";var t=T.filter(function(x){return x[0]===S.tab})[0];$("#v").innerHTML=t[3]();if(S.tab!=="azi")$("#hs").textContent={ant:"Programe și exerciții",ret:R.length+" rețete",prof:"Țelul tău"}[S.tab];
-$("#nav").innerHTML=T.map(function(x){return x[0]==="fab"?'<button class="fab" aria-label="Scanează mâncarea" onclick="fabClick()">'+(PHOTO?"📷":"📦")+'</button>':'<button class="'+(x[0]===S.tab?"on":"")+'" onclick="S.tab=\''+x[0]+'\';go();scrollTo(0,0)"><b>'+x[1]+"</b>"+x[2]+"</button>"}).join("")}
-$("#ph").onchange=function(){if(this.files[0])doScan(this.files[0]);this.value=""};
-$("#th").onclick=function(){S.md=isDark()?"light":"dark";if(S.th==="noapte"&&S.md==="light")S.th="mov";save();applyTheme();if(S.tab==="prof")go()};
-try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
-setInterval(tick,500);applyTheme();go();
-try{if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js")}catch(e){}
-</script></body></html>
+:root{
+  --canvas:#15130E;
+  --canvas-2:#1D1912;
+  --canvas-3:#262019;
+  --brass:#E0A518;
+  --brass-bright:#FFC933;
+  --brass-dim:#8A6B1A;
+  --corner-red:#A63A32;
+  --corner-red-bright:#D14A3F;
+  --chalk:#EDE6D6;
+  --chalk-dim:#8C8474;
+  --chalk-faint:#57503F;
+  --line:#332C20;
+}
+
+[data-theme="steel"]{
+  --canvas:#12161A;
+  --canvas-2:#1A2126;
+  --canvas-3:#232C32;
+  --brass:#7FA8C4;
+  --brass-bright:#A9CFE6;
+  --brass-dim:#3F5A6B;
+  --chalk:#E8EDF0;
+  --chalk-dim:#889199;
+  --chalk-faint:#4B555C;
+  --line:#2A343A;
+}
+
+[data-theme="crimson"]{
+  --canvas:#180F0F;
+  --canvas-2:#211414;
+  --canvas-3:#2C1A1A;
+  --brass:#D64B3F;
+  --brass-bright:#F16C5C;
+  --brass-dim:#7A2A22;
+  --chalk:#F2E7E4;
+  --chalk-dim:#99807C;
+  --chalk-faint:#523B38;
+  --line:#3A2320;
+}
+
+[data-theme="verde"]{
+  --canvas:#10140F;
+  --canvas-2:#171D15;
+  --canvas-3:#212A1D;
+  --brass:#7FAE4F;
+  --brass-bright:#A3D46C;
+  --brass-dim:#42591F;
+  --chalk:#E7EDE1;
+  --chalk-dim:#899682;
+  --chalk-faint:#4A5443;
+  --line:#2A3324;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+
+html,body{
+  margin:0; padding:0; width:100%; height:100%;
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse at 50% -10%, #24200EA0 0%, transparent 60%),
+    var(--canvas);
+  color:var(--chalk);
+  font-family:'Oswald', sans-serif;
+  overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:pan-y;
+}
+
+.wrap{
+  max-width:480px;
+  margin:0 auto;
+  padding:max(10px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  height:100vh;
+  height:100dvh;
+  height:calc(var(--vh, 1vh) * 100);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ---- Header ---- */
+.eyebrow{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:6px;
+}
+.eyebrow .tag{
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--chalk-dim);
+}
+.phase-badge{
+  display:flex; align-items:center; gap:7px;
+  font-family:'Space Mono', monospace;
+  font-size:12px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--chalk-dim);
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+.phase-badge .dot{ width:7px; height:7px; border-radius:50%; background:var(--chalk-dim); }
+.phase-badge.work{ color:var(--brass-bright); border-color:var(--brass-dim); }
+.phase-badge.work .dot{ background:var(--brass-bright); animation:pulse 1s infinite; }
+.phase-badge.rest{ color:var(--corner-red-bright); border-color:var(--corner-red); }
+.phase-badge.rest .dot{ background:var(--corner-red-bright); animation:pulse 1s infinite; }
+.phase-badge.done{ color:var(--brass-bright); border-color:var(--brass-dim); }
+
+@keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.35; transform:scale(1.3); } }
+
+h1{
+  font-family:'Anton', sans-serif;
+  font-weight:400;
+  font-size:24px;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  margin:2px 0 6px;
+  color:var(--chalk);
+}
+h1 span{ color:var(--brass); }
+
+/* ---- Round card ---- */
+.card-stage{ position:relative; margin-bottom:4px; }
+.round-card{
+  position:relative;
+  background: linear-gradient(180deg, var(--canvas-3) 0%, var(--canvas-2) 100%);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:clamp(4px, 2vh, 22px) 16px clamp(4px, 1.6vh, 18px);
+  text-align:center;
+  box-shadow: 0 18px 40px -20px #000000cc, inset 0 1px 0 #ffffff08;
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.round-card.flash{ border-color:var(--brass); box-shadow: 0 0 0 1px var(--brass), 0 0 50px -6px var(--brass), inset 0 1px 0 #ffffff10; }
+.round-card.flash-rest{ border-color:var(--corner-red); box-shadow: 0 0 0 1px var(--corner-red), 0 0 50px -6px var(--corner-red), inset 0 1px 0 #ffffff10; }
+
+.round-label{ font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--chalk-dim); margin-bottom:4px; }
+.round-number{ font-family:'Space Mono', monospace; font-size:14px; color:var(--brass); letter-spacing:.05em; margin-bottom:8px; }
+.round-number b{ color:var(--chalk); font-size:16px; }
+
+.timer-display{
+  font-family:'Anton', sans-serif;
+  font-size:clamp(52px, 13vh, 128px);
+  line-height:1;
+  color:var(--chalk);
+  transition:color .2s ease;
+  font-variant-numeric: tabular-nums;
+}
+.timer-display.work{ color:var(--brass-bright); }
+.timer-display.rest{ color:var(--corner-red-bright); }
+.timer-display.warn{ animation:blink .5s infinite; }
+@keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
+
+.sub-status{ margin-top:4px; font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--chalk-dim); min-height:14px; }
+
+
+.tally{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:4px; }
+.bell{ width:15px; height:15px; }
+.bell svg{ width:100%; height:100%; display:block; }
+.bell .body{ fill:none; stroke:var(--line); stroke-width:1.6; }
+.bell.done .body{ fill:var(--brass-dim); stroke:var(--brass); }
+.bell.current .body{ fill:var(--brass-bright); stroke:var(--brass-bright); }
+.bell.current{ filter:drop-shadow(0 0 4px var(--brass-bright)); }
+
+/* ---- Picker panel ---- */
+.picker-panel{
+  position:relative;
+  background: linear-gradient(180deg, #2A2413 0%, var(--canvas-2) 55%, var(--canvas) 100%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:6px 6px 5px;
+  margin-bottom:6px;
+}
+.picker-heads{
+  display:flex;
+  margin-bottom:2px;
+}
+.picker-heads div{
+  flex:1;
+  text-align:center;
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--chalk-dim);
+  font-weight:700;
+}
+.wheels{ position:relative; display:flex; }
+.wheel-highlight{
+  position:absolute;
+  left:4px; right:4px; top:30px; height:30px;
+  background:linear-gradient(180deg, #C9A22722, #C9A22711);
+  border-top:1px solid var(--brass-dim);
+  border-bottom:1px solid var(--brass-dim);
+  border-radius:6px;
+  pointer-events:none;
+}
+.wheel-col{ flex:1; position:relative; overflow:hidden; }
+.wheel-scroll{
+  height:90px;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.wheel-scroll::-webkit-scrollbar{ display:none; }
+.wheel-scroll.locked{ pointer-events:none; }
+.wheel-item{
+  height:30px; line-height:30px; text-align:center;
+  scroll-snap-align:center;
+  font-family:'Space Mono', monospace;
+  font-size:14px;
+  color:var(--chalk-faint);
+  transition:color .15s ease, font-size .15s ease;
+}
+.wheel-item.active{ color:var(--chalk); font-size:16px; font-weight:700; }
+.picker-panel.locked{ opacity:.45; }
+
+/* ---- Warning segmented ---- */
+.seg-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; gap:10px; }
+.seg-label{ font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--chalk-dim); white-space:nowrap; }
+.seg-group{ display:flex; background:var(--canvas-2); border:1px solid var(--line); border-radius:20px; padding:3px; flex:1; }
+.seg-btn{
+  flex:1; text-align:center; padding:6px 2px;
+  font-family:'Space Mono', monospace; font-size:10px; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--chalk-dim); background:none; border:none; border-radius:16px; cursor:pointer;
+}
+.seg-btn.active{ background:var(--brass); color:#1A1608; font-weight:700; }
+.seg-group.locked{ opacity:.45; pointer-events:none; }
+
+/* ---- Vibrate + Reset row ---- */
+.util-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+.vibrate-toggle{ display:flex; align-items:center; gap:10px; }
+.vibrate-label{ font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--chalk-dim); }
+.switch{ position:relative; width:44px; height:26px; }
+.switch input{ opacity:0; width:0; height:0; }
+.switch .track{
+  position:absolute; inset:0; background:var(--canvas-3); border:1px solid var(--line);
+  border-radius:14px; transition:background .15s ease, border-color .15s ease;
+}
+.switch .thumb{
+  position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%;
+  background:var(--chalk-dim); transition:transform .15s ease, background .15s ease;
+}
+.switch input:checked + .track{ background:var(--brass-dim); border-color:var(--brass); }
+.switch input:checked + .track .thumb{ transform:translateX(18px); background:var(--brass-bright); }
+
+.reset-btn{
+  background:var(--canvas-2);
+  border:1px solid var(--line);
+  color:var(--chalk-dim);
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  padding:9px 18px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.reset-btn:active{ opacity:.6; }
+.reset-btn:disabled{ opacity:.3; cursor:default; }
+
+/* ---- Header action buttons ---- */
+.header-actions{ display:flex; gap:8px; margin-bottom:2px; }
+.header-actions button{
+  flex:1;
+  background:var(--canvas-2);
+  border:1px solid var(--line);
+  color:var(--chalk-dim);
+  font-family:'Space Mono', monospace;
+  font-size:9.5px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:7px 2px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.header-actions button:active{ opacity:.6; }
+
+/* ---- Modal ---- */
+.modal-overlay{
+  position:fixed; inset:0; background:#000000B0;
+  display:none; align-items:flex-end; justify-content:center;
+  z-index:50; padding:0;
+}
+.modal-overlay.open{ display:flex; }
+.modal-card{
+  width:100%; max-width:480px;
+  background:var(--canvas-2);
+  border:1px solid var(--line);
+  border-top-left-radius:16px; border-top-right-radius:16px;
+  padding:18px 18px 26px;
+  max-height:80vh;
+  overflow-y:auto;
+}
+.modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.modal-head h2{
+  font-family:'Anton', sans-serif; font-weight:400; font-size:18px;
+  text-transform:uppercase; letter-spacing:.03em; color:var(--chalk); margin:0;
+}
+.modal-close{
+  background:none; border:1px solid var(--line); color:var(--chalk-dim);
+  width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer;
+}
+.history-empty{ font-family:'Space Mono', monospace; font-size:12px; color:var(--chalk-dim); padding:20px 0; text-align:center; }
+.history-item{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:11px 0; border-bottom:1px solid var(--line);
+  font-family:'Space Mono', monospace; font-size:12px;
+}
+.history-item .hdate{ color:var(--chalk); }
+.history-item .hmeta{ color:var(--chalk-dim); }
+.history-clear{
+  margin-top:16px; width:100%; padding:10px; background:none;
+  border:1px solid var(--corner-red); color:var(--corner-red-bright);
+  border-radius:8px; font-family:'Space Mono', monospace; font-size:11px;
+  letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
+}
+.name-hint{ font-family:'Space Mono', monospace; font-size:10.5px; color:var(--chalk-dim); margin-top:12px; line-height:1.5; }
+
+
+.start-btn{
+  width:100%;
+  padding:clamp(20px, 5.5vh, 46px) 18px clamp(9px, 2vh, 20px);
+  border:none;
+  border-radius:16px;
+  background: linear-gradient(180deg, var(--brass-bright) 0%, var(--brass) 100%);
+  color:#1A1608;
+  font-family:'Anton', sans-serif;
+  font-size:clamp(30px, 5.2vh, 42px);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow: 0 14px 30px -12px #C9A22766, inset 0 1px 0 #ffffff40;
+  transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+  margin-top:auto;
+}
+.flex-spacer{ flex:1 1 auto; min-height:0; }
+.start-btn:active{ transform:scale(.98); }
+.start-btn.running{
+  background: linear-gradient(180deg, var(--corner-red-bright) 0%, var(--corner-red) 100%);
+  color:#1F0E0C;
+  box-shadow: 0 14px 30px -12px #A63A3266, inset 0 1px 0 #ffffff30;
+}
+#tvMode{
+  display:none;
+  position:fixed; inset:0; z-index:100;
+  background:var(--canvas);
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:4vh 4vw;
+}
+#tvMode.open{ display:flex; }
+#tvExit{
+  position:absolute; top:3vh; right:3vw;
+  background:var(--canvas-2); border:1px solid var(--line); color:var(--chalk-dim);
+  font-family:'Space Mono', monospace; font-size:14px; letter-spacing:.08em; text-transform:uppercase;
+  padding:10px 16px; border-radius:20px; cursor:pointer;
+}
+#tvGymName{
+  font-family:'Space Mono', monospace; font-size:clamp(16px, 2.6vh, 30px);
+  letter-spacing:.2em; text-transform:uppercase; color:var(--brass);
+  margin-bottom:2vh; outline:none; max-width:90vw; word-break:break-word;
+}
+#tvGymName:focus{ color:var(--brass-bright); }
+#tvPhase{
+  font-family:'Space Mono', monospace; font-size:clamp(14px, 2.4vh, 26px);
+  letter-spacing:.25em; text-transform:uppercase; color:var(--chalk-dim);
+  margin-bottom:1vh;
+}
+#tvTimer{
+  font-family:'Anton', sans-serif; font-size:clamp(90px, 26vh, 320px);
+  line-height:1; color:var(--chalk); font-variant-numeric:tabular-nums;
+  margin-bottom:2vh;
+}
+#tvTimer.work{ color:var(--brass-bright); }
+#tvTimer.rest{ color:var(--corner-red-bright); }
+#tvRoundLabel{
+  font-family:'Space Mono', monospace; font-size:clamp(18px, 3.2vh, 40px);
+  letter-spacing:.15em; text-transform:uppercase; color:var(--chalk-dim);
+  margin-bottom:3vh;
+}
+#tvBarTrack{
+  width:min(80vw, 700px); height:14px; border-radius:7px;
+  background:var(--canvas-2); border:1px solid var(--line);
+  overflow:hidden;
+}
+#tvBarFill{
+  height:100%; width:0%; background:var(--brass);
+  transition:width .3s linear, background-color .3s ease;
+}
+#tvBarFill.rest{ background:var(--corner-red); }
+#tvControls{
+  display:flex; gap:2vw; margin-top:4vh; width:min(80vw, 700px);
+}
+#tvControls button{
+  flex:1; border:none; border-radius:16px; cursor:pointer;
+  font-family:'Anton', sans-serif; letter-spacing:.04em; text-transform:uppercase;
+  font-size:clamp(16px, 2.6vh, 26px);
+  padding:clamp(14px, 2.4vh, 24px) 10px;
+}
+#tvPauseBtn{
+  background: linear-gradient(180deg, var(--brass-bright) 0%, var(--brass) 100%);
+  color:#1A1608;
+}
+#tvPauseBtn.running{
+  background: linear-gradient(180deg, var(--corner-red-bright) 0%, var(--corner-red) 100%);
+  color:#1F0E0C;
+}
+#tvNextBtn{
+  background:var(--canvas-2); border:1px solid var(--line); color:var(--chalk-dim);
+  font-size:clamp(13px, 2vh, 20px);
+}
+#tvNextBtn:disabled{ opacity:.35; }
+.header-actions{position:relative}
+#btnMore{flex:0 0 44px;font-size:16px}
+#moreMenu{display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:20;background:var(--canvas-2);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:150px;flex-direction:column;gap:6px}
+#moreMenu.open{display:flex}
+#moreMenu button{flex:none;padding:11px 8px;font-size:11px}
+#settingsModal .seg-row{margin-bottom:14px}
+.util-row .reset-btn{flex:1}
+.presets{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pchips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+.pchips::-webkit-scrollbar{display:none}
+.pchip{flex:none;display:flex;align-items:center;background:var(--canvas-2);border:1px solid var(--line);border-radius:16px;color:var(--chalk);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.pchip button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:7px 10px}
+.pchip .del{color:var(--chalk-dim);padding:7px 9px 7px 0}
+.pchip.add button{color:var(--brass-bright)}
+#btnMute{flex:0 0 44px;font-size:15px}
+#volRange{width:100%;accent-color:var(--brass-bright)}
+.card-progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line);border-radius:0 0 10px 10px;overflow:hidden}
+.card-progress i{display:block;height:100%;width:100%;background:var(--chalk-dim);transition:width .25s linear}
+.round-card[data-phase="work"]{border-color:var(--brass-dim)}
+.round-card[data-phase="work"] .card-progress i{background:var(--brass-bright)}
+.round-card[data-phase="rest"]{border-color:var(--corner-red)}
+.round-card[data-phase="rest"] .card-progress i{background:var(--corner-red-bright)}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.sum-tile{background:var(--canvas-3);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.sum-tile b{display:block;font-family:'Anton',sans-serif;font-size:34px;font-weight:400;color:var(--brass-bright)}
+.sum-tile span{font-size:11px;color:var(--chalk-dim);text-transform:uppercase;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap" id="appWrap">
+
+  <div class="eyebrow">
+    <div class="tag" id="eyebrowTag">Colț de ring</div>
+    <div class="phase-badge" id="phaseBadge"><span class="dot"></span><span id="phaseBadgeText">Pregătit</span></div>
+  </div>
+  <h1>Cronometru <span id="titleUnit">Runde</span></h1>
+
+  <div class="header-actions"><button id="btnHistory">Istoric</button><button id="btnTv">Mod Sală</button><button id="btnMute" aria-label="Sunet pornit/oprit">🔊</button><button id="btnMore" aria-label="Mai multe">⋯</button><div id="moreMenu"><button id="btnTheme">Temă</button><button id="btnShare">Distribuie</button><button id="btnInstall" style="display:none;">Instalează</button></div></div>
+
+  <div class="card-stage">
+    <div class="round-card" id="roundCard">
+      <div class="round-label" id="roundLabel">Runda</div>
+      <div class="round-number"><b id="curRound">1</b> / <span id="totalRounds">3</span></div>
+      <div class="timer-display" id="timerDisplay">3:00</div>
+      <div class="sub-status" id="subStatus">Apasă START</div>
+      <div class="tally" id="tally"></div>
+        <div class="card-progress"><i id="cardProgress"></i></div>
+    </div>
+  </div>
+
+  <div class="picker-panel" id="pickerPanel">
+    <div class="picker-heads"><div>Pauză</div><div id="headWork">Rundă</div><div id="headRounds">Runde</div></div>
+    <div class="wheels">
+      <div class="wheel-highlight"></div>
+      <div class="wheel-col"><div class="wheel-scroll" id="wheelRest"></div></div>
+      <div class="wheel-col"><div class="wheel-scroll" id="wheelWork"></div></div>
+      <div class="wheel-col"><div class="wheel-scroll" id="wheelRounds"></div></div>
+    </div>
+  </div>
+
+  <div class="seg-row">
+    <div class="seg-label">Sport</div>
+    <div class="seg-group" id="sportGroup">
+      <button class="seg-btn" data-val="box">Box</button>
+      <button class="seg-btn" data-val="atletism">Atletism</button>
+      <button class="seg-btn" data-val="hiit">HIIT</button>
+      <button class="seg-btn" data-val="culturism">Sală</button>
+    </div>
+  </div>
+<div class="presets"><div class="seg-label">Salvate</div><div class="pchips" id="presetChips"></div></div>
+
+  
+
+  <div class="util-row"><button class="reset-btn" id="btnSettings">Setări</button><button class="reset-btn" id="resetBtn" disabled>Reset</button></div>
+
+  <button class="start-btn" id="startBtn">Start</button>
+
+</div>
+
+<div class="modal-overlay" id="summaryModal"><div class="modal-card"><div class="modal-head"><h2>Antrenament terminat</h2><button class="modal-close" id="sumClose" aria-label="Închide">✕</button></div>
+<div class="sum-grid"><div class="sum-tile"><b id="sumRounds">0</b><span>Runde</span></div><div class="sum-tile"><b id="sumTime">0</b><span>Timp total</span></div></div>
+<p id="sumWeek" style="text-align:center;color:var(--chalk-dim);margin:14px 0"></p>
+<button class="start-btn" id="sumAgain" style="width:100%">Din nou</button></div></div>
+<div class="modal-overlay" id="settingsModal"><div class="modal-card"><div class="modal-head"><h2>Setări</h2><button class="modal-close" id="closeSettings">✕</button></div><div class="seg-row">
+    <div class="seg-label">Alertă</div>
+    <div class="seg-group" id="warnGroup">
+      <button class="seg-btn" data-val="0">Oprit</button>
+      <button class="seg-btn" data-val="10">10 sec</button>
+      <button class="seg-btn" data-val="30">30 sec</button>
+    </div>
+  </div><div class="seg-row"><div class="seg-label">Volum</div><input type="range" id="volRange" min="0" max="100" step="5" aria-label="Volum"></div><div class="seg-row"><div class="seg-label">Încălzire</div><div class="seg-group" id="warmGroup"><button class="seg-btn" data-val="0">Oprit</button><button class="seg-btn" data-val="3">3 min</button><button class="seg-btn" data-val="5">5 min</button><button class="seg-btn" data-val="10">10 min</button></div></div><div class="seg-row"><div class="seg-label">Răcire</div><div class="seg-group" id="coolGroup"><button class="seg-btn" data-val="0">Oprit</button><button class="seg-btn" data-val="2">2 min</button><button class="seg-btn" data-val="5">5 min</button></div></div><div class="seg-row"><div class="seg-label">Pregătire</div><div class="seg-group" id="prepGroup"><button class="seg-btn" data-val="0">Oprit</button><button class="seg-btn" data-val="5">5 sec</button><button class="seg-btn" data-val="10">10 sec</button></div></div><div style="margin-top:14px">
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <div class="vibrate-toggle">
+        <span class="vibrate-label">Vibrații</span>
+        <label class="switch">
+          <input type="checkbox" id="vibrateToggle">
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+      <div class="vibrate-toggle">
+        <span class="vibrate-label">Ecran activ</span>
+        <label class="switch">
+          <input type="checkbox" id="wakeToggle">
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+    </div>
+    </div></div></div>
+<div class="modal-overlay" id="historyModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Istoric antrenamente</h2><button class="modal-close" id="closeHistory">✕</button></div>
+    <div id="historyList"></div>
+    <button class="history-clear" id="clearHistory">Șterge istoricul</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-card" style="text-align:center;">
+    <div class="modal-head"><h2>Distribuie aplicația</h2><button class="modal-close" id="closeShare">✕</button></div>
+    <div style="background:#fff; border-radius:12px; padding:14px; display:inline-block;">
+      <img id="qrImg" width="220" height="220" style="display:block;" alt="Cod QR">
+    </div>
+    <div id="shareUrl" style="font-family:'Space Mono',monospace; font-size:12px; color:var(--chalk-dim); margin:14px 0 4px; word-break:break-all;"></div>
+    <button class="history-clear" id="copyLink" style="border-color:var(--brass); color:var(--brass-bright); margin-top:10px;">Copiază linkul</button>
+    <div class="name-hint">Oricine scanează codul sau deschide linkul poate instala aplicația pe telefonul lui.</div>
+  </div>
+</div>
+
+<div id="tvMode">
+  <button id="tvExit">✕ Ieși din Mod Sală</button>
+  <div id="tvGymName" contenteditable="true" spellcheck="false">Numele sălii</div>
+  <div id="tvPhase">PREGĂTIT</div>
+  <div id="tvTimer">3:00</div>
+  <div id="tvRoundLabel">RUNDA 1 / 3</div>
+  <div id="tvBarTrack"><div id="tvBarFill"></div></div>
+  <div id="tvControls">
+    <button id="tvPauseBtn">Start</button>
+    <button id="tvNextBtn">Runda următoare</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  function setRealVh(){
+    const h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+  }
+  setRealVh();
+  window.addEventListener('resize', setRealVh);
+  window.addEventListener('orientationchange', setRealVh);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', setRealVh);
+  }
+
+  const els = {
+    phaseBadge: document.getElementById('phaseBadge'),
+    phaseBadgeText: document.getElementById('phaseBadgeText'),
+    roundCard: document.getElementById('roundCard'),
+    appWrap: document.getElementById('appWrap'),
+    curRound: document.getElementById('curRound'),
+    totalRounds: document.getElementById('totalRounds'),
+    timerDisplay: document.getElementById('timerDisplay'),
+    subStatus: document.getElementById('subStatus'),
+    tally: document.getElementById('tally'),
+    startBtn: document.getElementById('startBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    pickerPanel: document.getElementById('pickerPanel'),
+    wheelRest: document.getElementById('wheelRest'),
+    wheelWork: document.getElementById('wheelWork'),
+    wheelRounds: document.getElementById('wheelRounds'),
+    warnGroup: document.getElementById('warnGroup'),
+    sportGroup: document.getElementById('sportGroup'),
+    eyebrowTag: document.getElementById('eyebrowTag'),
+    headWork: document.getElementById('headWork'),
+    headRounds: document.getElementById('headRounds'),
+    titleUnit: document.getElementById('titleUnit'),
+    btnShare: document.getElementById('btnShare'),
+    btnTv: document.getElementById('btnTv'),
+    tvMode: document.getElementById('tvMode'),
+    tvExit: document.getElementById('tvExit'),
+    tvGymName: document.getElementById('tvGymName'),
+    tvPhase: document.getElementById('tvPhase'),
+    tvTimer: document.getElementById('tvTimer'),
+    tvRoundLabel: document.getElementById('tvRoundLabel'),
+    tvBarFill: document.getElementById('tvBarFill'),
+    tvPauseBtn: document.getElementById('tvPauseBtn'),
+    tvNextBtn: document.getElementById('tvNextBtn'),
+    btnInstall: document.getElementById('btnInstall'),
+    warmGroup: document.getElementById('warmGroup'), coolGroup: document.getElementById('coolGroup'),
+    btnMute: document.getElementById('btnMute'), volRange: document.getElementById('volRange'), cardProgress: document.getElementById('cardProgress'),
+    prepGroup: document.getElementById('prepGroup'), btnMore: document.getElementById('btnMore'), moreMenu: document.getElementById('moreMenu'), btnSettings: document.getElementById('btnSettings'), settingsModal: document.getElementById('settingsModal'), closeSettings: document.getElementById('closeSettings'), presetChips: document.getElementById('presetChips'),
+    shareModal: document.getElementById('shareModal'),
+    closeShare: document.getElementById('closeShare'),
+    qrImg: document.getElementById('qrImg'),
+    shareUrl: document.getElementById('shareUrl'),
+    copyLink: document.getElementById('copyLink'),
+    vibrateToggle: document.getElementById('vibrateToggle'),
+    wakeToggle: document.getElementById('wakeToggle'),
+    roundLabel: document.getElementById('roundLabel'),
+    btnHistory: document.getElementById('btnHistory'),
+    btnTheme: document.getElementById('btnTheme'),
+    historyModal: document.getElementById('historyModal'),
+    closeHistory: document.getElementById('closeHistory'),
+    historyList: document.getElementById('historyList'),
+    clearHistory: document.getElementById('clearHistory'),
+  };
+
+  const REST_VALS = [0,15,30,45,60,75,90,105,120,135,150,165,180,210,240,270,300];
+  const WORK_VALS = [30,45,60,90,120,150,180,210,240,270,300,360,420,480,540,600];
+  const ROUND_VALS = Array.from({length:15}, (_,i)=>i+1);
+
+  const SPORT_LABELS = {
+    box:       { eyebrow:'Colț de ring', workBadge:'Luptă',  unit:'runda',        wheelHead:'Rundă',      unitPl:'Runde'    },
+    atletism:  { eyebrow:'Pistă',        workBadge:'Cursă',  unit:'tura',         wheelHead:'Tură',       unitPl:'Ture'     },
+    hiit:      { eyebrow:'Antrenament',  workBadge:'Activ',  unit:'repetiția',    wheelHead:'Repetiție',  unitPl:'Repetiții'},
+    culturism: { eyebrow:'Sală',         workBadge:'Serie',  unit:'seria',        wheelHead:'Serie',      unitPl:'Serii'    },
+  };
+  const SPORT_PRESETS = {
+    box:       { rounds:3,  work:180, rest:60  },
+    atletism:  { rounds:6,  work:60,  rest:90  },
+    hiit:      { rounds:8,  work:30,  rest:15  },
+    culturism: { rounds:10, work:45,  rest:90  },
+  };
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function nearestIndex(arr, val){
+    let bi=0, bd=Infinity;
+    arr.forEach((v,i)=>{ const d=Math.abs(v-val); if(d<bd){ bd=d; bi=i; } });
+    return bi;
+  }
+  function curLabels(){ return SPORT_LABELS[settings.sport] || SPORT_LABELS.box; }
+
+  let settings = { rounds: 3, work: 180, rest: 60, warn: 10, prep: 5, warmup: 0, cooldown: 0, vol: 1, mute: false, vibrate: true, sport: 'box' };
+  const savedSettings = loadJSON('rundeBoxSettings', {});
+  Object.assign(settings, savedSettings);
+  let savedWake = loadJSON('rundeBoxWake', true);
+  function persistSettings(){
+    saveJSON('rundeBoxSettings', { rounds:settings.rounds, work:settings.work, rest:settings.rest, warn:settings.warn, vibrate:settings.vibrate, prep:settings.prep, warmup:settings.warmup, cooldown:settings.cooldown, vol:settings.vol, mute:settings.mute });
+  }
+  let state = { phase:'idle', round:1, remaining:settings.work, running:false, endAt:0, warnedTicks:new Set(), warnFired:false };
+  let tickHandle = null;
+  let audioCtx = null;
+
+  function fmt(s){
+    s = Math.max(0, Math.ceil(s));
+    const m = Math.floor(s/60);
+    const sec = s%60;
+    return m + ':' + String(sec).padStart(2,'0');
+  }
+  function fmtWheel(s){
+    if(s < 60) return s + ' sec';
+    if(s % 60 === 0) return (s/60) + ' min';
+    return Math.floor(s/60) + 'm ' + (s%60) + 's';
+  }
+
+  let masterGain = null;
+  function outNode(ctx){
+    if(!masterGain || masterGain.context !== ctx){ masterGain = ctx.createGain(); masterGain.connect(ctx.destination); }
+    masterGain.gain.value = settings.mute ? 0 : settings.vol;
+    return masterGain;
+  }
+  function ensureAudio(){
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  const bellBuffers = {};
+  function loadBellBuffer(key, url){
+    fetch(url)
+      .then(r => r.arrayBuffer())
+      .then(arr => ensureAudio().decodeAudioData(arr))
+      .then(buf => { bellBuffers[key] = buf; })
+      .catch(()=>{});
+  }
+  loadBellBuffer('short', 'gong-scurt.mp3');
+  loadBellBuffer('long', 'gong-lung.mp3');
+
+  function playBellBuffer(key){
+    const buf = bellBuffers[key];
+    if(!buf) return;
+    const ctx = ensureAudio();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(outNode(ctx));
+    src.start(0);
+  }
+
+  function playGong(){
+    if(settings.sport === 'atletism') playWhistle();
+    else if(settings.sport === 'hiit') playBuzzer();
+    else if(settings.sport === 'culturism') playBeepClean();
+    else playBell();
+  }
+
+  function playBeepClean(){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime;
+    [0, 0.18].forEach(t=>{
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 1000;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now+t);
+      g.gain.linearRampToValueAtTime(0.45, now+t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now+t+0.22);
+      osc.connect(g).connect(outNode(ctx));
+      osc.start(now+t); osc.stop(now+t+0.24);
+    });
+  }
+
+  function playBell(){
+    playBellBuffer('short');
+  }
+
+  function playBellFinal(){
+    playBellBuffer('long');
+  }
+
+  function playWhistle(){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.55, now + 0.02);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    master.connect(outNode(ctx));
+
+    // referee-style whistle: two close, slightly detuned tones for a bright trill
+    [2350, 2410].forEach((f) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(f * 0.6, now);
+      osc.frequency.linearRampToValueAtTime(f, now + 0.035);
+      osc.frequency.setValueAtTime(f, now + 0.55);
+      osc.frequency.linearRampToValueAtTime(f * 0.5, now + 0.68);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.35, now);
+      g.gain.setValueAtTime(0.35, now + 0.5);
+      g.gain.linearRampToValueAtTime(0.0005, now + 0.7);
+      osc.connect(g).connect(master);
+      osc.start(now);
+      osc.stop(now + 0.72);
+    });
+  }
+
+  function playBuzzer(){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.6, now + 0.015);
+    master.gain.setValueAtTime(0.6, now + 0.55);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+    master.connect(outNode(ctx));
+
+    // flat, harsh electronic buzzer (gym-timer style)
+    [110, 220].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.value = i === 0 ? 0.7 : 0.35;
+      osc.connect(g).connect(master);
+      osc.start(now);
+      osc.stop(now + 0.78);
+    });
+  }
+
+  function playBeep(freq, t){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime + t;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.35, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+    osc.connect(g).connect(outNode(ctx));
+    osc.start(now); osc.stop(now + 0.17);
+  }
+
+  function playChime(freq, t, dur){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime + t;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.4, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+    osc.connect(g).connect(outNode(ctx));
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+
+  function playWarning(){
+    // short horn — two sawtooth honks, louder and more attention-grabbing
+    playChimeHonk(500, 0, 0.35, 'sawtooth', 0.85);
+    playChimeHonk(500, 0.4, 0.35, 'sawtooth', 0.85);
+  }
+
+  function playChimeHonk(freq, t, dur, type, peak){
+    const ctx = ensureAudio();
+    const now = ctx.currentTime + t;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    osc.connect(g).connect(outNode(ctx));
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+
+  function vibrate(pattern){
+    if(settings.vibrate && navigator.vibrate) navigator.vibrate(pattern);
+  }
+
+  /* ---- Wheels ---- */
+  function playTick(){
+    try{
+      const ctx = ensureAudio();
+      const now = ctx.currentTime;
+      const bufSize = Math.floor(ctx.sampleRate * 0.012);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for(let i=0;i<bufSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufSize); }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.1;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+      src.connect(f).connect(g).connect(outNode(ctx));
+      src.start(now);
+    }catch(e){}
+  }
+
+  function buildWheel(el, values, formatFn, onChange, initial){
+    el.innerHTML = '';
+    values.forEach(v=>{
+      const d = document.createElement('div');
+      d.className = 'wheel-item';
+      d.textContent = formatFn(v);
+      d.dataset.val = v;
+      el.appendChild(d);
+    });
+    el.style.paddingTop = '30px';
+    el.style.paddingBottom = '30px';
+
+    let idx = values.indexOf(initial);
+    if(idx < 0) idx = 0;
+    let lastTickIndex = idx;
+    let tickRaf = null;
+
+    function setActive(i){
+      [...el.children].forEach((c,ci)=> c.classList.toggle('active', ci===i));
+    }
+    setActive(idx);
+    el.scrollTop = idx*30;
+
+    function checkTick(){
+      tickRaf = null;
+      const raw = Math.max(0, Math.min(values.length-1, Math.round(el.scrollTop/30)));
+      if(raw !== lastTickIndex){
+        lastTickIndex = raw;
+        playTick();
+      }
+    }
+
+    let settleTimer = null;
+    el.addEventListener('scroll', ()=>{
+      if(el.classList.contains('locked')) return;
+      if(!tickRaf) tickRaf = requestAnimationFrame(checkTick);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(()=>{
+        let i = Math.round(el.scrollTop/30);
+        i = Math.max(0, Math.min(values.length-1, i));
+        el.scrollTo({top:i*30, behavior:'smooth'});
+        setActive(i);
+        idx = i; lastTickIndex = i;
+        onChange(values[i]);
+      }, 110);
+    }, {passive:true});
+
+    return { setIndex(i){ idx=i; lastTickIndex=i; el.scrollTop=i*30; setActive(i); }, values };
+  }
+
+  const restWheel = buildWheel(els.wheelRest, REST_VALS, fmtWheel, v=>{ settings.rest = v; persistSettings(); }, settings.rest);
+  const workWheel = buildWheel(els.wheelWork, WORK_VALS, fmtWheel, v=>{ settings.work = v; if(state.phase==='idle'&&!state.running){ state.remaining=v; render(); } persistSettings(); }, settings.work);
+  const roundsWheel = buildWheel(els.wheelRounds, ROUND_VALS, v=>String(v), v=>{ settings.rounds = v; els.totalRounds.textContent=v; buildTally(); persistSettings(); }, settings.rounds);
+
+  /* ---- Warning segmented ---- */
+  function setWarnActive(){
+    [...els.warnGroup.children].forEach(b=>{
+      b.classList.toggle('active', Number(b.dataset.val) === settings.warn);
+    });
+  }
+  els.warnGroup.querySelectorAll('.seg-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(els.warnGroup.classList.contains('locked')) return;
+      settings.warn = Number(btn.dataset.val);
+      setWarnActive();
+      persistSettings();
+    };
+  });
+  setWarnActive();
+
+  /* ---- Sport (sound pack + terminology + preset) segmented ---- */
+  function setSportActive(){
+    [...els.sportGroup.children].forEach(b=>{
+      b.classList.toggle('active', b.dataset.val === settings.sport);
+    });
+  }
+  function applySportLabels(){
+    const l = curLabels();
+    els.eyebrowTag.textContent = l.eyebrow;
+    els.headWork.textContent = l.wheelHead;
+    els.headRounds.textContent = l.unitPl;
+    els.titleUnit.textContent = l.unitPl;
+  }
+  function applySportPreset(sport){
+    const preset = SPORT_PRESETS[sport];
+    if(!preset) return;
+    const ri = nearestIndex(REST_VALS, preset.rest);
+    const wi = nearestIndex(WORK_VALS, preset.work);
+    const rni = nearestIndex(ROUND_VALS, preset.rounds);
+    settings.rest = REST_VALS[ri];
+    settings.work = WORK_VALS[wi];
+    settings.rounds = ROUND_VALS[rni];
+    restWheel.setIndex(ri);
+    workWheel.setIndex(wi);
+    roundsWheel.setIndex(rni);
+    els.totalRounds.textContent = settings.rounds;
+    state.remaining = settings.work;
+    buildTally();
+  }
+  settings.sport = loadJSON('rundeBoxSport', 'box');
+  setSportActive();
+  applySportLabels();
+  if(Object.keys(savedSettings).length === 0) applySportPreset(settings.sport);
+  els.sportGroup.querySelectorAll('.seg-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(els.sportGroup.classList.contains('locked')) return;
+      settings.sport = btn.dataset.val;
+      setSportActive();
+      applySportLabels();
+      applySportPreset(settings.sport);
+      saveJSON('rundeBoxSport', settings.sport);
+      persistSettings();
+      render();
+    };
+  });
+
+  els.vibrateToggle.checked = settings.vibrate;
+  els.vibrateToggle.onchange = ()=>{ settings.vibrate = els.vibrateToggle.checked; persistSettings(); };
+
+  /* ---- Pregătire, meniu, setări, antrenamente salvate ---- */
+  function applyVolumeUI(){
+    els.btnMute.textContent = (settings.mute || settings.vol === 0) ? '🔇' : '🔊';
+    els.volRange.value = Math.round(settings.vol * 100);
+    if(masterGain) masterGain.gain.value = settings.mute ? 0 : settings.vol;
+  }
+  els.volRange.oninput = ()=>{
+    settings.vol = Number(els.volRange.value) / 100;
+    if(settings.vol > 0) settings.mute = false;
+    applyVolumeUI(); persistSettings();
+  };
+  els.volRange.onchange = ()=>{ try{ playBeepClean(); }catch(e){} };
+  els.btnMute.onclick = ()=>{ settings.mute = !settings.mute; if(!settings.mute && settings.vol === 0) settings.vol = 0.6; applyVolumeUI(); persistSettings(); };
+  applyVolumeUI();
+  function wireGroup(group, key){
+    const paint = ()=> [...group.children].forEach(b=> b.classList.toggle('active', Number(b.dataset.val) === settings[key]));
+    group.querySelectorAll('.seg-btn').forEach(btn=>{
+      btn.onclick = ()=>{ if(group.classList.contains('locked')) return; settings[key] = Number(btn.dataset.val); paint(); persistSettings(); };
+    });
+    paint();
+  }
+  wireGroup(els.warmGroup, 'warmup'); wireGroup(els.coolGroup, 'cooldown');
+  const closeSum = ()=> document.getElementById('summaryModal').classList.remove('open');
+  document.getElementById('sumClose').onclick = closeSum;
+  document.getElementById('sumAgain').onclick = ()=>{ closeSum(); resetAll(); start(); };
+  function setPrepActive(){ [...els.prepGroup.children].forEach(b=> b.classList.toggle('active', Number(b.dataset.val) === settings.prep)); }
+  els.prepGroup.querySelectorAll('.seg-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(els.prepGroup.classList.contains('locked')) return;
+      settings.prep = Number(btn.dataset.val); setPrepActive(); persistSettings();
+    };
+  });
+  setPrepActive();
+  els.btnMore.onclick = (e)=>{ e.stopPropagation(); els.moreMenu.classList.toggle('open'); };
+  document.addEventListener('click', (e)=>{ if(!els.moreMenu.contains(e.target)) els.moreMenu.classList.remove('open'); });
+  els.moreMenu.addEventListener('click', ()=> els.moreMenu.classList.remove('open'));
+  els.btnSettings.onclick = ()=> els.settingsModal.classList.add('open');
+  els.closeSettings.onclick = ()=> els.settingsModal.classList.remove('open');
+  els.settingsModal.onclick = (e)=>{ if(e.target === els.settingsModal) els.settingsModal.classList.remove('open'); };
+
+  function isLocked(){ return !(state.phase === 'idle' && !state.running); }
+  function loadPresets(){ const a = loadJSON('rundeBoxPresets', []); return Array.isArray(a) ? a : []; }
+  function applyPreset(p){
+    if(isLocked()) return;
+    settings.sport = p.sport || 'box';
+    setSportActive(); applySportLabels(); saveJSON('rundeBoxSport', settings.sport);
+    const ri = nearestIndex(REST_VALS, p.rest), wi = nearestIndex(WORK_VALS, p.work), rni = nearestIndex(ROUND_VALS, p.rounds);
+    settings.rest = REST_VALS[ri]; settings.work = WORK_VALS[wi]; settings.rounds = ROUND_VALS[rni];
+    restWheel.setIndex(ri); workWheel.setIndex(wi); roundsWheel.setIndex(rni);
+    els.totalRounds.textContent = settings.rounds;
+    state.remaining = settings.work;
+    buildTally(); persistSettings(); render();
+  }
+  function renderPresets(){
+    const box = els.presetChips; box.innerHTML = '';
+    loadPresets().forEach((p, i)=>{
+      const c = document.createElement('div'); c.className = 'pchip';
+      const b = document.createElement('button'); b.textContent = p.name; b.onclick = ()=> applyPreset(p);
+      const d = document.createElement('button'); d.className = 'del'; d.textContent = '×'; d.setAttribute('aria-label', 'Șterge ' + p.name);
+      d.onclick = ()=>{ if(confirm('Ștergi „' + p.name + '”?')){ const a = loadPresets(); a.splice(i, 1); saveJSON('rundeBoxPresets', a); renderPresets(); } };
+      c.appendChild(b); c.appendChild(d); box.appendChild(c);
+    });
+    const add = document.createElement('div'); add.className = 'pchip add';
+    const ab = document.createElement('button'); ab.textContent = '+ Salvează';
+    ab.onclick = ()=>{
+      if(isLocked()) return;
+      let name = prompt('Numele antrenamentului', settings.rounds + '×' + fmt(settings.work));
+      if(!name) return;
+      name = name.trim().slice(0, 22); if(!name) return;
+      const a = loadPresets().filter(x=> x.name !== name);
+      a.unshift({ name, sport: settings.sport, rounds: settings.rounds, work: settings.work, rest: settings.rest });
+      saveJSON('rundeBoxPresets', a.slice(0, 12)); renderPresets();
+    };
+    add.appendChild(ab); box.appendChild(add);
+  }
+  renderPresets();
+
+  /* ---- Tally ---- */
+  function buildTally(){
+    els.tally.innerHTML = '';
+    for(let i=1;i<=settings.rounds;i++){
+      const d = document.createElement('div');
+      d.className = 'bell'; d.id = 'bell-'+i;
+      d.innerHTML = '<svg viewBox="0 0 24 24"><path class="body" d="M12 3c-3.5 0-6 3-6 7v4l-2 3h16l-2-3v-4c0-4-2.5-7-6-7z"/><circle class="body" cx="12" cy="20" r="1.4"/></svg>';
+      els.tally.appendChild(d);
+    }
+    updateTally();
+  }
+  function updateTally(){
+    for(let i=1;i<=settings.rounds;i++){
+      const el = document.getElementById('bell-'+i);
+      if(!el) continue;
+      el.classList.remove('done','current');
+      if(i < state.round || (i === state.round && (state.phase === 'rest' || state.phase === 'cool' || state.phase === 'done'))) el.classList.add('done');
+      else if(i === state.round && state.phase === 'work') el.classList.add('current');
+    }
+  }
+
+  function setPhaseBadge(){
+    els.phaseBadge.className = 'phase-badge';
+    if(state.phase === 'work'){ els.phaseBadge.classList.add('work'); els.phaseBadgeText.textContent = curLabels().workBadge; }
+    else if(state.phase === 'rest'){ els.phaseBadge.classList.add('rest'); els.phaseBadgeText.textContent = 'Pauză'; }
+    else if(state.phase === 'prep'){ els.phaseBadgeText.textContent = 'Pregătire'; }
+    else if(state.phase === 'warm'){ els.phaseBadgeText.textContent = 'Încălzire'; }
+    else if(state.phase === 'cool'){ els.phaseBadgeText.textContent = 'Răcire'; }
+    else if(state.phase === 'done'){ els.phaseBadge.classList.add('done'); els.phaseBadgeText.textContent = 'Terminat'; }
+    else { els.phaseBadgeText.textContent = state.running ? 'Pauzat' : 'Pregătit'; }
+  }
+
+  function render(){
+    els.timerDisplay.textContent = fmt(state.remaining);
+    els.roundCard.dataset.phase = state.phase;
+    { const tot = phaseTotal();
+      els.cardProgress.style.width = (state.phase === 'idle' || state.phase === 'done' || !tot ? 100 : Math.max(0, Math.min(100, state.remaining / tot * 100))) + '%'; }
+    els.timerDisplay.className = 'timer-display' + (state.phase==='work'?' work':'') + (state.phase==='rest'?' rest':'') + (state.remaining<=10 && state.remaining>0 && state.running && !SOFT(state.phase) ? ' warn':'');
+    els.curRound.textContent = state.round;
+    els.roundLabel.textContent = state.phase === 'prep' ? 'PREGĂTEȘTE-TE' : state.phase === 'warm' ? 'ÎNCĂLZIRE' : state.phase === 'cool' ? 'RĂCIRE' : (state.phase === 'rest' ? 'Pauză' : getRoundName(state.round).toUpperCase());
+    setPhaseBadge();
+    updateTally();
+
+    if(state.phase === 'prep') els.subStatus.textContent = 'Pregătește-te, începe ' + curLabels().unit + ' 1';
+    else if(state.phase === 'warm') els.subStatus.textContent = 'Încălzește-te, apoi ' + curLabels().unit + ' 1';
+    else if(state.phase === 'cool') els.subStatus.textContent = 'Răcire: mișcări ușoare, respiră adânc';
+    else if(state.phase === 'work') els.subStatus.textContent = cap(curLabels().unit) + ' ' + state.round + ' în desfășurare';
+    else if(state.phase === 'rest') els.subStatus.textContent = 'Odihnă înainte de ' + curLabels().unit + ' ' + (state.round+1);
+    else if(state.phase === 'done') els.subStatus.textContent = 'Antrenament încheiat — ' + settings.rounds + ' ' + curLabels().unitPl.toLowerCase() + ' complete';
+    else els.subStatus.textContent = state.running ? 'Pauzat' : 'Apasă START';
+
+    els.startBtn.textContent = state.phase === 'done' ? 'Din nou' : (state.running ? 'Pauză' : (state.phase==='idle' ? 'Start' : 'Reia'));
+    els.startBtn.classList.toggle('running', state.running);
+    els.resetBtn.disabled = (state.phase === 'idle' && !state.running);
+
+    const locked = !(state.phase === 'idle' && !state.running);
+    els.pickerPanel.classList.toggle('locked', locked);
+    [els.wheelRest, els.wheelWork, els.wheelRounds].forEach(w=> w.classList.toggle('locked', locked));
+    els.warnGroup.classList.toggle('locked', locked);
+    if(els.prepGroup) els.prepGroup.classList.toggle('locked', locked);
+    if(els.warmGroup) els.warmGroup.classList.toggle('locked', locked);
+    if(els.coolGroup) els.coolGroup.classList.toggle('locked', locked);
+    els.sportGroup.classList.toggle('locked', locked);
+
+    renderTvMode();
+  }
+
+  function renderTvMode(){
+    if(!els.tvMode.classList.contains('open')) return;
+    els.tvTimer.textContent = fmt(state.remaining);
+    els.tvTimer.className = state.phase==='work' ? 'work' : (state.phase==='rest' ? 'rest' : '');
+    els.tvPhase.textContent = state.phase==='prep' ? 'Pregătire' : state.phase==='warm' ? 'Încălzire' : state.phase==='cool' ? 'Răcire' : state.phase==='work' ? curLabels().workBadge : (state.phase==='rest' ? 'Pauză' : (state.phase==='done' ? 'Terminat' : 'Pregătit'));
+    els.tvRoundLabel.textContent = getRoundName(state.round).toUpperCase() + ' / ' + settings.rounds;
+    const total = phaseTotal();
+    const pct = total > 0 ? Math.max(0, Math.min(100, (1 - state.remaining/total) * 100)) : 0;
+    els.tvBarFill.style.width = pct + '%';
+    els.tvBarFill.classList.toggle('rest', state.phase === 'rest');
+
+    els.tvPauseBtn.textContent = state.phase === 'done' ? 'Din nou' : (state.running ? 'Pauză' : (state.phase==='idle' ? 'Start' : 'Reia'));
+    els.tvPauseBtn.classList.toggle('running', state.running);
+    els.tvNextBtn.disabled = !['work','rest','warm','cool'].includes(state.phase);
+  }
+
+  function flashCard(kind){
+    els.roundCard.classList.remove('flash','flash-rest');
+    void els.roundCard.offsetWidth;
+    els.roundCard.classList.add(kind === 'rest' ? 'flash-rest' : 'flash');
+    setTimeout(()=> els.roundCard.classList.remove('flash','flash-rest'), 900);
+  }
+
+  const SOFT = p => p === 'prep' || p === 'warm' || p === 'cool';
+  function phaseTotal(){ const p = state.phase; return p === 'rest' ? settings.rest : p === 'prep' ? settings.prep : p === 'warm' ? settings.warmup*60 : p === 'cool' ? settings.cooldown*60 : settings.work; }
+  function startPhase(phase, round){
+    state.phase = phase;
+    state.round = round;
+    state.remaining = phase === 'work' ? settings.work : (phase === 'prep' ? settings.prep : (phase === 'warm' ? settings.warmup*60 : (phase === 'cool' ? settings.cooldown*60 : settings.rest)));
+    state.warnedTicks = new Set();
+    state.warnFired = false;
+    state.endAt = performance.now() + state.remaining*1000;
+    if(!SOFT(phase)) playGong(); else if(phase !== 'prep'){ try{ playBeepClean(); }catch(e){} }
+    vibrate(SOFT(phase) ? [60] : (phase === 'rest' ? [120] : [200,60,200]));
+    if(!SOFT(phase)) flashCard(phase === 'rest' ? 'rest' : 'work');
+    render();
+  }
+
+  function tick(){
+    if(!state.running) return;
+    const msLeft = state.endAt - performance.now();
+    state.remaining = msLeft/1000;
+
+    const secLeft = Math.ceil(state.remaining);
+    if(secLeft <= 3 && secLeft > 0 && !state.warnedTicks.has(secLeft)){
+      state.warnedTicks.add(secLeft);
+      playBeep(880, 0);
+    }
+    if(settings.warn > 0 && !SOFT(state.phase) && !state.warnFired && secLeft <= settings.warn){
+      state.warnFired = true;
+      playWarning();
+      vibrate([80,50,80]);
+    }
+
+    if(msLeft <= 0){ advancePhase(); return; }
+    render();
+    tickHandle = requestAnimationFrame(tick);
+  }
+
+  function finishWorkout(bell){
+    state.phase = 'done'; state.running = false;
+    if(bell){ if(settings.sport === 'box') playBellFinal(); else playGong(); } else { try{ playBeepClean(); }catch(e){} }
+    vibrate([250,80,250,80,250]);
+    flashCard('work'); render();
+    saveHistorySession();
+    releaseWake();
+    showSummary();
+  }
+  function advancePhase(){
+    if(state.phase === 'prep'){ startPhase(settings.warmup > 0 ? 'warm' : 'work', 1); tickHandle = requestAnimationFrame(tick); return; }
+    if(state.phase === 'warm'){ startPhase('work', 1); tickHandle = requestAnimationFrame(tick); return; }
+    if(state.phase === 'cool'){ finishWorkout(false); return; }
+    if(state.phase === 'work'){
+      if(state.round >= settings.rounds){
+        if(settings.cooldown > 0){
+          if(settings.sport === 'box') playBellFinal(); else playGong();
+          vibrate([250,80,250]); flashCard('work');
+          startPhase('cool', state.round);
+        } else { finishWorkout(true); return; }
+      } else {
+        startPhase('rest', state.round);
+      }
+    } else if(state.phase === 'rest'){
+      startPhase('work', state.round + 1);
+    }
+    tickHandle = requestAnimationFrame(tick);
+  }
+
+  function skipPhase(){
+    if(!['work','rest','warm','cool'].includes(state.phase)) return;
+    if(tickHandle) cancelAnimationFrame(tickHandle);
+    advancePhase();
+  }
+
+  function start(){
+    ensureAudio();
+    if(els.wakeToggle.checked) requestWake();
+    if(state.phase === 'done'){ resetAll(); }
+    if(state.phase === 'idle' && !state.running){
+      state.running = true;
+      startPhase(settings.prep > 0 ? 'prep' : (settings.warmup > 0 ? 'warm' : 'work'), 1);
+      tickHandle = requestAnimationFrame(tick);
+      return;
+    }
+    if(!state.running){
+      state.running = true;
+      state.endAt = performance.now() + state.remaining*1000;
+      tickHandle = requestAnimationFrame(tick);
+    } else {
+      state.running = false;
+      if(tickHandle) cancelAnimationFrame(tickHandle);
+    }
+    render();
+  }
+
+  function resetAll(){
+    if(tickHandle) cancelAnimationFrame(tickHandle);
+    state = { phase:'idle', round:1, remaining:settings.work, running:false, endAt:0, warnedTicks:new Set(), warnFired:false };
+    releaseWake();
+    render();
+  }
+
+  /* ---- Persistență locală (pe acest telefon) ---- */
+  function loadJSON(key, fallback){
+    try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  /* ---- Temă ---- */
+  const THEME_ORDER = ['auriu', 'steel', 'crimson', 'verde'];
+  function applyTheme(name){
+    if(name === 'auriu') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', name);
+    saveJSON('rundeBoxTheme', name);
+  }
+  let currentTheme = loadJSON('rundeBoxTheme', 'auriu');
+  if(!THEME_ORDER.includes(currentTheme)) currentTheme = 'auriu';
+  applyTheme(currentTheme);
+  els.btnTheme.onclick = ()=>{
+    const i = THEME_ORDER.indexOf(currentTheme);
+    currentTheme = THEME_ORDER[(i + 1) % THEME_ORDER.length];
+    applyTheme(currentTheme);
+  };
+
+  function getRoundName(n){
+    return cap(curLabels().unit) + ' ' + n;
+  }
+
+  /* ---- Distribuie (QR) ---- */
+  els.btnShare.onclick = ()=>{
+    const url = window.location.origin + window.location.pathname;
+    els.qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=' + encodeURIComponent(url);
+    els.shareUrl.textContent = url;
+    els.shareModal.classList.add('open');
+  };
+  els.closeShare.onclick = ()=> els.shareModal.classList.remove('open');
+  els.shareModal.onclick = (e)=>{ if(e.target === els.shareModal) els.shareModal.classList.remove('open'); };
+  els.copyLink.onclick = ()=>{
+    const url = window.location.origin + window.location.pathname;
+    navigator.clipboard?.writeText(url).then(()=>{
+      els.copyLink.textContent = 'Copiat ✓';
+      setTimeout(()=> els.copyLink.textContent = 'Copiază linkul', 1500);
+    }).catch(()=>{});
+  };
+
+  /* ---- Mod Sală (TV Display) ---- */
+  const savedGymName = loadJSON('rundeBoxGymName', '');
+  if(savedGymName) els.tvGymName.textContent = savedGymName;
+  els.tvGymName.addEventListener('blur', ()=>{
+    const val = els.tvGymName.textContent.trim().slice(0, 40);
+    els.tvGymName.textContent = val || 'Numele sălii';
+    saveJSON('rundeBoxGymName', val === 'Numele sălii' ? '' : val);
+  });
+  els.tvGymName.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); els.tvGymName.blur(); } });
+  els.btnTv.onclick = ()=>{
+    els.tvMode.classList.add('open');
+    renderTvMode();
+  };
+  els.tvExit.onclick = ()=> els.tvMode.classList.remove('open');
+  els.tvPauseBtn.onclick = start;
+  els.tvNextBtn.onclick = skipPhase;
+
+  /* ---- Istoric ---- */
+  function loadHistory(){ return loadJSON('rundeBoxHistory', []); }
+  function totalSeconds(){ return settings.warmup*60 + settings.rounds*settings.work + (settings.rounds-1)*settings.rest + settings.cooldown*60; }
+  function fmtDur(sec){ const m = Math.round(sec/60); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + (m%60) + ' min'; }
+  function showSummary(){
+    const wk = Date.now() - 7*864e5, n = loadHistory().filter(x=> new Date(x.date).getTime() >= wk).length;
+    document.getElementById('sumRounds').textContent = settings.rounds;
+    document.getElementById('sumTime').textContent = fmtDur(totalSeconds());
+    document.getElementById('sumWeek').textContent = 'Antrenamente în ultimele 7 zile: ' + n;
+    document.getElementById('summaryModal').classList.add('open');
+  }
+  function saveHistorySession(){
+    const hist = loadHistory();
+    hist.unshift({ date: new Date().toISOString(), rounds: settings.rounds, work: settings.work, rest: settings.rest, sport: settings.sport, total: totalSeconds() });
+    saveJSON('rundeBoxHistory', hist.slice(0, 30));
+  }
+  function renderHistory(){
+    const hist = loadHistory();
+    els.clearHistory.style.display = hist.length === 0 ? 'none' : '';
+    if(hist.length === 0){
+      els.historyList.innerHTML = '<div class="history-empty">Niciun antrenament încă</div>';
+      return;
+    }
+    els.historyList.innerHTML = hist.map(h=>{
+      const d = new Date(h.date);
+      const dateStr = d.toLocaleDateString('ro-RO', {day:'numeric', month:'short'}) + ' · ' + d.toLocaleTimeString('ro-RO', {hour:'2-digit', minute:'2-digit'});
+      const l = SPORT_LABELS[h.sport] || SPORT_LABELS.box;
+      return '<div class="history-item"><span class="hdate">' + dateStr + '</span><span class="hmeta">' + h.rounds + ' ' + l.unitPl.toLowerCase() + ' · ' + fmtWheel(h.work) + '</span></div>';
+    }).join('');
+  }
+  els.btnHistory.onclick = ()=>{ renderHistory(); els.historyModal.classList.add('open'); };
+  els.closeHistory.onclick = ()=> els.historyModal.classList.remove('open');
+  els.historyModal.onclick = (e)=>{ if(e.target === els.historyModal) els.historyModal.classList.remove('open'); };
+  els.clearHistory.onclick = ()=>{ saveJSON('rundeBoxHistory', []); renderHistory(); };
+
+  /* ---- Ecran activ (Wake Lock) ---- */
+  let wakeLock = null;
+  const wakeSupported = 'wakeLock' in navigator;
+  els.wakeToggle.checked = savedWake;
+  if(!wakeSupported){ els.wakeToggle.disabled = true; }
+  async function requestWake(){
+    if(!wakeSupported) return;
+    try{ wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
+  }
+  function releaseWake(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; } }
+  els.wakeToggle.onchange = ()=>{
+    saveJSON('rundeBoxWake', els.wakeToggle.checked);
+    els.wakeToggle.checked ? requestWake() : releaseWake();
+  };
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && els.wakeToggle.checked && state.running) requestWake();
+  });
+
+
+
+  els.startBtn.onclick = start;
+  els.resetBtn.onclick = resetAll;
+
+  els.totalRounds.textContent = settings.rounds;
+  buildTally();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  /* ---- Instalare directă pe Android (Chrome) ---- */
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e)=>{
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    els.btnInstall.style.display = '';
+  });
+  els.btnInstall.onclick = async ()=>{
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    els.btnInstall.style.display = 'none';
+  };
+  window.addEventListener('appinstalled', ()=>{
+    els.btnInstall.style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>
